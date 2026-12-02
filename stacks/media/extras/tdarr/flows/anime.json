@@ -1,5 +1,5 @@
 {
-  "name": "Blaskielab Anime v1.1",
+  "name": "Blaskielab Anime",
   "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
   "tags": "blaskielab,anime,plex",
   "flowPlugins": [
