@@ -1,5 +1,5 @@
 {
-  "name": "Blaskielab Movies v1.1",
+  "name": "Blaskielab Movies",
   "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
   "tags": "blaskielab,movies,plex",
   "flowPlugins": [
