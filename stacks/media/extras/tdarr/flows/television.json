@@ -1,5 +1,5 @@
 {
-  "name": "Blaskielab Television v1.1",
+  "name": "Blaskielab Television",
   "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
   "tags": "blaskielab,television,plex",
   "flowPlugins": [
