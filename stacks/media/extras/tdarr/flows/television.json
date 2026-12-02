@@ -1,23 +1,22 @@
 {
-  "name": "Blaskielab — Television (TEST)",
-  "description": "Conservative Plex optimization. Test copies only. Install local classic plugin first. No-op output 2 terminates without replacement.",
-  "tags": "blaskielab,plex,test",
+  "name": "Blaskielab Television v1.1",
+  "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
+  "tags": "blaskielab,television,plex",
   "flowPlugins": [
     {
-      "id": "input",
+      "id": "TvInput01",
       "name": "Input File",
       "sourceRepo": "Community",
       "pluginName": "inputFile",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
+        "x": 300,
         "y": 0
       },
       "fpEnabled": true
     },
     {
-      "id": "optimize",
+      "id": "TvOptim01",
       "name": "Blaskielab Television",
       "sourceRepo": "Community",
       "pluginName": "runClassicTranscodePlugin",
@@ -26,14 +25,14 @@
         "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Television"
       },
       "position": {
-        "x": 0,
-        "y": 150
+        "x": 300,
+        "y": 100
       },
       "fpEnabled": true
     },
     {
-      "id": "duration",
-      "name": "Duration 99.5–100.5%",
+      "id": "TvDurat01",
+      "name": "Validate Duration",
       "sourceRepo": "Community",
       "pluginName": "compareFileDurationRatio",
       "version": "1.0.0",
@@ -42,130 +41,127 @@
         "lessThan": "100.5"
       },
       "position": {
-        "x": 0,
-        "y": 300
+        "x": 300,
+        "y": 200
       },
       "fpEnabled": true
     },
     {
-      "id": "size",
-      "name": "Reject larger or extreme shrinkage",
+      "id": "TvSizes01",
+      "name": "Validate File Size",
       "sourceRepo": "Community",
       "pluginName": "compareFileSizeRatio",
       "version": "2.0.0",
       "inputsDB": {
         "greaterThan": "40",
-        "lessThan": "100.1"
+        "lessThan": "100"
       },
       "position": {
-        "x": 0,
-        "y": 450
+        "x": 300,
+        "y": 300
       },
       "fpEnabled": true
     },
     {
-      "id": "health",
+      "id": "TvHealt01",
       "name": "Run Health Check",
       "sourceRepo": "Community",
       "pluginName": "runHealthCheck",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
-        "y": 600
+        "x": 300,
+        "y": 400
       },
       "fpEnabled": true
     },
     {
-      "id": "replace",
-      "name": "Replace Original File — TEST COPIES ONLY",
+      "id": "TvRepla01",
+      "name": "Replace Original File",
       "sourceRepo": "Community",
       "pluginName": "replaceOriginalFile",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
-        "y": 750
+        "x": 300,
+        "y": 500
       },
       "fpEnabled": true
     },
     {
-      "id": "fail",
-      "name": "Reject output; retain original",
+      "id": "TvFail001",
+      "name": "Reject Output - Keep Original",
       "sourceRepo": "Community",
       "pluginName": "failFlow",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 400,
-        "y": 450
+        "x": 650,
+        "y": 350
       },
       "fpEnabled": true
     }
   ],
   "flowEdges": [
     {
-      "source": "input",
+      "source": "TvInput01",
       "sourceHandle": "1",
-      "target": "optimize",
+      "target": "TvOptim01",
       "targetHandle": null,
-      "id": "edge0"
+      "id": "TvEdge001"
     },
     {
-      "source": "optimize",
+      "source": "TvOptim01",
       "sourceHandle": "1",
-      "target": "duration",
+      "target": "TvDurat01",
       "targetHandle": null,
-      "id": "edge1"
+      "id": "TvEdge002"
     },
     {
-      "source": "duration",
+      "source": "TvDurat01",
       "sourceHandle": "1",
-      "target": "size",
+      "target": "TvSizes01",
       "targetHandle": null,
-      "id": "edge2"
+      "id": "TvEdge003"
     },
     {
-      "source": "duration",
+      "source": "TvDurat01",
       "sourceHandle": "2",
-      "target": "fail",
+      "target": "TvFail001",
       "targetHandle": null,
-      "id": "edge3"
+      "id": "TvEdge004"
     },
     {
-      "source": "duration",
+      "source": "TvDurat01",
       "sourceHandle": "3",
-      "target": "fail",
+      "target": "TvFail001",
       "targetHandle": null,
-      "id": "edge4"
+      "id": "TvEdge005"
     },
     {
-      "source": "size",
+      "source": "TvSizes01",
       "sourceHandle": "1",
-      "target": "health",
+      "target": "TvHealt01",
       "targetHandle": null,
-      "id": "edge5"
+      "id": "TvEdge006"
     },
     {
-      "source": "size",
+      "source": "TvSizes01",
       "sourceHandle": "2",
-      "target": "fail",
+      "target": "TvFail001",
       "targetHandle": null,
-      "id": "edge6"
+      "id": "TvEdge007"
     },
     {
-      "source": "size",
+      "source": "TvSizes01",
       "sourceHandle": "3",
-      "target": "fail",
+      "target": "TvFail001",
       "targetHandle": null,
-      "id": "edge7"
+      "id": "TvEdge008"
     },
     {
-      "source": "health",
+      "source": "TvHealt01",
       "sourceHandle": "1",
-      "target": "replace",
+      "target": "TvRepla01",
       "targetHandle": null,
-      "id": "edge8"
+      "id": "TvEdge009"
     }
   ]
 }
