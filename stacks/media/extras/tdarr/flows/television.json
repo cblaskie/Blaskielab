@@ -1,0 +1,171 @@
+{
+  "name": "Blaskielab — Television (TEST)",
+  "description": "Conservative Plex optimization. Test copies only. Install local classic plugin first. No-op output 2 terminates without replacement.",
+  "tags": "blaskielab,plex,test",
+  "flowPlugins": [
+    {
+      "id": "input",
+      "name": "Input File",
+      "sourceRepo": "Community",
+      "pluginName": "inputFile",
+      "version": "1.0.0",
+      "inputsDB": {},
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "optimize",
+      "name": "Blaskielab Television",
+      "sourceRepo": "Community",
+      "pluginName": "runClassicTranscodePlugin",
+      "version": "2.0.0",
+      "inputsDB": {
+        "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Television"
+      },
+      "position": {
+        "x": 0,
+        "y": 150
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "duration",
+      "name": "Duration 99.5–100.5%",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileDurationRatio",
+      "version": "1.0.0",
+      "inputsDB": {
+        "greaterThan": "99.5",
+        "lessThan": "100.5"
+      },
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "size",
+      "name": "Reject larger or extreme shrinkage",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileSizeRatio",
+      "version": "2.0.0",
+      "inputsDB": {
+        "greaterThan": "40",
+        "lessThan": "100.1"
+      },
+      "position": {
+        "x": 0,
+        "y": 450
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "health",
+      "name": "Run Health Check",
+      "sourceRepo": "Community",
+      "pluginName": "runHealthCheck",
+      "version": "1.0.0",
+      "inputsDB": {},
+      "position": {
+        "x": 0,
+        "y": 600
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "replace",
+      "name": "Replace Original File — TEST COPIES ONLY",
+      "sourceRepo": "Community",
+      "pluginName": "replaceOriginalFile",
+      "version": "1.0.0",
+      "inputsDB": {},
+      "position": {
+        "x": 0,
+        "y": 750
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "fail",
+      "name": "Reject output; retain original",
+      "sourceRepo": "Community",
+      "pluginName": "failFlow",
+      "version": "1.0.0",
+      "inputsDB": {},
+      "position": {
+        "x": 400,
+        "y": 450
+      },
+      "fpEnabled": true
+    }
+  ],
+  "flowEdges": [
+    {
+      "source": "input",
+      "sourceHandle": "1",
+      "target": "optimize",
+      "targetHandle": null,
+      "id": "edge0"
+    },
+    {
+      "source": "optimize",
+      "sourceHandle": "1",
+      "target": "duration",
+      "targetHandle": null,
+      "id": "edge1"
+    },
+    {
+      "source": "duration",
+      "sourceHandle": "1",
+      "target": "size",
+      "targetHandle": null,
+      "id": "edge2"
+    },
+    {
+      "source": "duration",
+      "sourceHandle": "2",
+      "target": "fail",
+      "targetHandle": null,
+      "id": "edge3"
+    },
+    {
+      "source": "duration",
+      "sourceHandle": "3",
+      "target": "fail",
+      "targetHandle": null,
+      "id": "edge4"
+    },
+    {
+      "source": "size",
+      "sourceHandle": "1",
+      "target": "health",
+      "targetHandle": null,
+      "id": "edge5"
+    },
+    {
+      "source": "size",
+      "sourceHandle": "2",
+      "target": "fail",
+      "targetHandle": null,
+      "id": "edge6"
+    },
+    {
+      "source": "size",
+      "sourceHandle": "3",
+      "target": "fail",
+      "targetHandle": null,
+      "id": "edge7"
+    },
+    {
+      "source": "health",
+      "sourceHandle": "1",
+      "target": "replace",
+      "targetHandle": null,
+      "id": "edge8"
+    }
+  ]
+}
