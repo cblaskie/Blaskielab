@@ -11,9 +11,13 @@ services:
       serverIP: ${TDARR_SERVER_IP}
       serverPort: ${TDARR_SERVER_PORT}
       webUIPort: ${TDARR_WEBUI_PORT}
+      internalNode: "false"
+      auth: "true"
 
     volumes:
       - /mnt/user/appdata/tdarr/server:/app/server
+      - /mnt/user/appdata/tdarr/server-configs:/app/configs
+      - /mnt/user/appdata/tdarr/server-logs:/app/logs
       - /mnt/user/data/media:/media
       - /mnt/cache/temp/tdarr-temp:/temp
 
@@ -43,6 +47,7 @@ services:
 
     volumes:
       - /mnt/user/appdata/tdarr/node:/app/configs
+      - /mnt/user/appdata/tdarr/node-logs:/app/logs
       - /mnt/user/data/media:/media
       - /mnt/cache/temp/tdarr-temp:/temp
 
