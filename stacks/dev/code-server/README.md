@@ -1,3 +1,51 @@
+# Code-server Git and SSH persistence
+
+For an already migrated non-root installation, use this procedure instead of repeating the root migration below.
+
+## Upgrade existing UID 99 installation
+
+Verify authenticated access first (including websocket access); native authentication remains disabled. Close editor sessions and save work. On Unraid, update the independent Git checkout to the merged revision, then run:
+
+```sh
+sh /mnt/user/repos/Blaskielab/stacks/dev/code-server/stage-git-ssh.sh
+```
+
+The script uses the running container image ID to generate a complete passwd file with UID 99, backs up host files, stages the canonical entrypoint, and merges the desired extension list. It does not touch the persistent home, SSH keys, Git stash, workspace or running container. It requires an existing backups directory from migration (create it with mode 700 if absent). If the target image changes, regenerate and inspect the passwd file against that image before deployment; the staged mapping is tied to the running image account database. Do not deploy if the image already defines UID 99 or username unraid without reviewing the mapping.
+
+After staging succeeds and CI passes, activate on Unraid:
+
+```sh
+BASE=/mnt/user/appdata/code-server
+docker stop code-server
+mv "$BASE/passwd.next" "$BASE/passwd"
+mv "$BASE/entrypoint.next.sh" "$BASE/entrypoint.sh"
+mv "$BASE/extensions/extensions.next" "$BASE/extensions/extensions.json"
+```
+
+Deploy the merged Compose revision in Komodo. Do not restart the previous Compose revision with the new entrypoint. Host staging remains explicit because Git merges do not update absolute bind mounts.
+
+Verify:
+
+```sh
+docker exec code-server sh -c 'whoami; id; echo "$HOME"; echo "$SSH_AUTH_SOCK"; test -S "$SSH_AUTH_SOCK"'
+docker logs --tail 80 code-server
+docker exec code-server git -C /mnt/repos/Blaskielab status
+```
+
+In a new VS Code terminal, unlock the existing repository key once:
+
+```sh
+ssh-add -t 8h "$HOME/.ssh/blaskielab"
+ssh-add -l
+git -C /mnt/repos/Blaskielab fetch origin
+```
+
+The agent starts before code-server so its GUI Git subprocesses and integrated terminals inherit the same socket. Unlocking is manual after each container restart or key expiry. No passphrase or private key is added to Git. Test GUI fetch separately; an already-open terminal or custom environment may override the socket. The private key and Git config remain in persistent home. Do not start a second agent in the terminal.
+
+To roll back this follow-up only, stop the container, restore entrypoint and extension list from the printed git-ssh backup, restore the prior passwd file if one existed, and redeploy the previous Compose revision. Preserve the existing home and repository. The old revision may again need a temporary UID mapping.
+
+---
+
 # Code-server migration and rollback
 
 This change preserves the pinned image, Traefik labels, proxy_net, /mnt/repos and full writable /mnt/appdata-config mount. UID:GID 99:100 passed a live executable and loopback HTTP startup test on the old container. File-level access and migrated editor startup still need verification. No deployment is automatic.

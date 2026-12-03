@@ -14,10 +14,14 @@ services:
       HOME: /workspace/home
       XDG_CONFIG_HOME: /workspace/home/.config
       XDG_DATA_HOME: /workspace/home/.local/share
+      SSH_AUTH_SOCK: /tmp/code-server-ssh/agent.sock
 
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
 
     volumes:
+      # Host-staged passwd preserves the image accounts and adds UID 99.
+      - /mnt/user/appdata/code-server/passwd:/etc/passwd:ro
+
       # Entrypoint script
       - /mnt/user/appdata/code-server/entrypoint.sh:/entrypoint.sh:ro
 
