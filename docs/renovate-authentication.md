@@ -2,24 +2,15 @@
 
 GitHub Actions (.github/workflows/run-renovate.yml) is the centralized Renovate runner. Its explicit repository allowlist contains cblaskie/Blaskielab, cblaskie/kometa-config and cblaskie/sherbon-homeassistant. Autodiscovery is disabled. The existing weekly schedule, action version and per-repository update policies are retained; manual schedule and catch-up overrides now apply to all three repositories.
 
-## GitHub repository token
+## GitHub App authentication
 
-In Settings > Secrets and variables > Actions, keep the existing RENOVATE_TOKEN. Use a dedicated account/token scoped to exactly these three repositories where possible. For a fine-grained PAT:
+Install the private Obie Bot app on exactly the three allowlisted repositories. In Blaskielab Actions settings, create repository variable RENOVATE_APP_CLIENT_ID and repository secret RENOVATE_APP_PRIVATE_KEY (complete PEM). No OAuth client secret is needed. The official actions/create-github-app-token action generates a scoped installation token immediately before Renovate and revokes it during job cleanup. Renovate has a 55-minute step timeout because installation tokens expire after one hour; the overall job timeout remains 90 minutes. If runs exceed that budget, split repository runs or implement token renewal deliberately.
 
-| Repository permission | Access |
-| --- | --- |
-| Metadata | Read |
-| Contents | Read/write |
-| Pull requests | Read/write |
-| Issues | Read/write |
-| Dependabot alerts | Read (for vulnerability alerts) |
-| Workflows | Read/write (only for workflow updates) |
-
-Enable the dependency graph and Dependabot alerts in repository security settings, and ensure the token owner has repository access. The workflow's built-in GITHUB_TOKEN permissions are separate from RENOVATE_TOKEN. A classic PAT or GitHub App uses different scopes/permissions; consult the official documentation. Do not grant unrelated privileges.
+Configure repository permissions using the official Renovate GitHub App guidance linked below. Enable dependency graph and Dependabot alerts where supported. The workflow's built-in GITHUB_TOKEN remains read-only. Keep the previous RENOVATE_TOKEN secret for rollback until the App is verified; it is not used or silently substituted by the new workflow. Reverting this migration restores the previous PAT configuration. Never commit the PEM or print either token.
 
 ## Retire the standalone runner
 
-Before merging, verify the Actions token has the required permissions on all three repositories, and check their Renovate configuration/onboarding status. Do not run two runners concurrently. Disable automatic deployment of the Renovate stack in Komodo, then stop the local runner on Unraid:
+Before merging, verify the App installation has the required permissions on all three repositories, and check their Renovate configuration/onboarding status. Do not run two runners concurrently. Disable automatic deployment of the Renovate stack in Komodo, then stop the local runner on Unraid:
 
 ```sh
 docker update --restart=no renovate
@@ -33,7 +24,7 @@ If migration fails, disable the GitHub Actions Renovate workflow and wait for ac
 
 ## Obie Bot author and avatar
 
-The runner sets RENOVATE_GIT_AUTHOR to Obie Bot <renovate@theblaskies.com>, preserving the standalone runner's commit author. Register or verify this email at https://gravatar.com/ and assign an avatar for email-based clients such as GitLens. This requires mailbox access and does not change the GitHub pull request author. PR identity follows the authenticated token; a separate GitHub account or GitHub App is required for a distinct GitHub bot profile and avatar. No account or avatar is created by this workflow.
+The runner leaves gitAuthor unset so Renovate can discover the GitHub App identity. Upload the bot logo in GitHub App settings. New PRs should be attributed to the installed App bot, and new commits should use its discovered author identity unless a repository configuration overrides it. Existing commits and PR authors are not rewritten; the old renovate@theblaskies.com address may still use Gravatar in email-based clients.
 
 ## Optional registry credentials
 
@@ -60,6 +51,8 @@ Open Actions > Run Renovate Now > Run workflow on main. Enable debug_logging. Le
 Look for the affected registry/image, HTTP 401/403/429 responses and host rule application. Do not assume every no-docker-auth warning is a failure: public registries may allow anonymous lookups. If vulnerability alert warnings persist, check the token permissions and repository security settings first.
 
 ## References
+
+- https://github.com/actions/create-github-app-token
 
 - https://docs.renovatebot.com/security-and-permissions/
 - https://docs.renovatebot.com/modules/platform/github/

@@ -32,12 +32,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Verify Renovate GitHub secret
+      - name: Verify Obie Bot credentials
         env:
-          HAS_TOKEN: ${{ secrets.RENOVATE_TOKEN != '' }}
+          HAS_CLIENT_ID: ${{ vars.RENOVATE_APP_CLIENT_ID != '' }}
+          HAS_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY != '' }}
         run: |
-          if [ "$HAS_TOKEN" != "true" ]; then
-            echo "::error::Add a repository Actions secret named RENOVATE_TOKEN before running."
+          if [ "$HAS_CLIENT_ID" != "true" ] || [ "$HAS_PRIVATE_KEY" != "true" ]; then
+            echo "::error::Set RENOVATE_APP_CLIENT_ID (variable) and RENOVATE_APP_PRIVATE_KEY (secret)."
             exit 1
           fi
 
@@ -80,14 +81,26 @@ jobs:
                   env.write("RENOVATE_HOST_RULES=" + value + "\n")
           PY
 
+      - name: Generate Obie Bot installation token
+        id: renovate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: cblaskie
+          repositories: |
+            Blaskielab
+            kometa-config
+            sherbon-homeassistant
+
       - name: Run Renovate
+        timeout-minutes: 55
         uses: renovatebot/github-action@v46.3.13
         with:
-          token: ${{ secrets.RENOVATE_TOKEN }}
+          token: ${{ steps.renovate-token.outputs.token }}
         env:
           RENOVATE_PLATFORM: github
           RENOVATE_REPOSITORIES: "cblaskie/Blaskielab,cblaskie/kometa-config,cblaskie/sherbon-homeassistant"
-          RENOVATE_GIT_AUTHOR: "Obie Bot <renovate@theblaskies.com>"
           RENOVATE_AUTODISCOVER: "false"
           RENOVATE_FORCE: ${{ github.event_name == 'workflow_dispatch' && (inputs.catch_up && '{"schedule":null,"prConcurrentLimit":40,"prHourlyLimit":4}' || '{"schedule":null}') || '{}' }}
           LOG_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_logging && 'debug' || 'info' }}
