@@ -5,8 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
-# 🌟 FIX 1: Silences the GitHub Runner Node.js 20 Deprecation Warnings
+permissions:
+  contents: read
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
@@ -17,87 +20,7 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-
+        with:
+          persist-credentials: false
       - name: Verify Compose Syntax
-        id: compose_check
-        run: |
-          # 🌟 ABSOLUTE PATH SAFETIES: Pre-create host appdata root mount frames for uncommitted configs
-          sudo mkdir -p /mnt/user/appdata/komodo
-          sudo touch /mnt/user/appdata/komodo/.env
-          sudo chmod -R 777 /mnt/user/appdata
-          
-          # 🌟 FIX 2: Export global dummy variables so Docker Compose validator never sees empty volume specs
-          export APPDATA_PATH="./mock-appdata"
-          export DOMAIN="localhost"
-          export SUBDOMAIN="sync"
-          export SUBDOMAIN_WEB="notes"
-          export COUCHDB_USER="admin"
-          export COUCHDB_PASSWORD="password"
-          export COUCHDB_DATABASE="vault"
-          export TZ="UTC"
-
-          # MCP placeholders for CI validation only
-          export HA_MCP_TOKEN="ci-placeholder"
-          export UNIFI_MCP_TOKEN="ci-placeholder"
-
-          # CI-only values for stacks whose runtime environment lives in Komodo
-          export UNIFI_API_KEY="ci-placeholder"
-          export RENOVATE_TOKEN="ci-placeholder"
-          export CLOUDFLARED_TUNNEL_TOKEN="ci-placeholder"
-          export MONGO_ROOT_USER="ci-user"
-          export MONGO_ROOT_PASSWORD="ci-placeholder"
-          export APPDATA_DIR="/mnt/user/appdata"
-          export ROOT_DOMAIN="example.invalid"
-          export GRAFANA_ADMIN_PASSWORD="ci-placeholder"
-          export POSTGRES_USER="ci-user"
-          export POSTGRES_DB="ci-db"
-          export POSTGRES_PASSWORD="ci-placeholder"
-          export POSTGRES_INITDB_ARGS="--encoding=UTF8"
-          export MYSQL_ROOT_PASSWORD="ci-placeholder"
-          export DB_USER="ci-user"
-          export DB_PASSWORD="ci-placeholder"
-          export SUBDOMAIN_SYNC="sync"
-          export PAPERLESS_URL="https://paperless.example.invalid"
-          export PAPERLESS_API_TOKEN="ci-placeholder"
-          export LLM_MODEL="ci-model"
-          export VISION_LLM_MODEL="ci-model"
-          export MEILI_MASTER_KEY="ci-placeholder"
-          export KARAKEEP_SECRET="ci-placeholder"
-          export TDARR_SERVER_IP="127.0.0.1"
-          export TDARR_SERVER_PORT="8266"
-          export TDARR_WEBUI_PORT="8265"
-          export TDARR_NODE_NAME="ci-node"
-          export VPN_USER="ci-user"
-          export VPN_PASS="ci-placeholder"
-          export DOCKER_SUBNET="172.30.0.0/24"
-          export NETWORK_INTERNAL="ci-internal"
-          export PUID="99"
-          export PGID="100"
-          export TIMEZONE="UTC"
-          export PUBLIC_URL="https://example.invalid"
-          export NEXTAUTH_SECRET="ci-placeholder"
-          
-          find . -type f \( -name "docker-compose.yml" -o -name "docker-compose.yaml" -o -name "compose.yml" -o -name "compose.yaml" \) | while read -r file; do
-            echo "Checking: $file"
-            
-            if [ ! -s "$file" ] || ! grep -q '[^[:space:]#]' "$file"; then
-              echo "  -> Skipping empty/comment skeleton"
-              continue
-            fi
-            if ! grep -q "services:" "$file"; then
-              echo "  -> Skipping config skeleton without services"
-              continue
-            fi
-            
-            # Handle localized folder dependencies
-            dir_path=$(dirname "$file")
-            if [ ! -f "$dir_path/.env" ]; then
-              touch "$dir_path/.env"
-            fi
-            
-            # Run layout validation check and capture actual trace errors out
-            if ! docker compose -f "$file" config --quiet; then
-              echo "Syntax failure detected in: $file"
-              exit 1
-            fi
-          done
+        run: bash scripts/validate-compose.sh
