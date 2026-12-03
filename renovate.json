@@ -5,9 +5,7 @@
     ":configMigration"
   ],
   "timezone": "America/New_York",
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "fetchChangeLogs": "pr",
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,

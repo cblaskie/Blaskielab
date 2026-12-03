@@ -1,23 +1,22 @@
 {
-  "name": "Blaskielab — Movies (TEST)",
-  "description": "Conservative Plex optimization. Test copies only. Install local classic plugin first. No-op output 2 terminates without replacement.",
-  "tags": "blaskielab,plex,test",
+  "name": "Blaskielab Movies",
+  "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
+  "tags": "blaskielab,movies,plex",
   "flowPlugins": [
     {
-      "id": "input",
+      "id": "MvInput01",
       "name": "Input File",
       "sourceRepo": "Community",
       "pluginName": "inputFile",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
+        "x": 300,
         "y": 0
       },
       "fpEnabled": true
     },
     {
-      "id": "optimize",
+      "id": "MvOptim01",
       "name": "Blaskielab Movies",
       "sourceRepo": "Community",
       "pluginName": "runClassicTranscodePlugin",
@@ -26,14 +25,14 @@
         "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Movies"
       },
       "position": {
-        "x": 0,
-        "y": 150
+        "x": 300,
+        "y": 100
       },
       "fpEnabled": true
     },
     {
-      "id": "duration",
-      "name": "Duration 99.5–100.5%",
+      "id": "MvDurat01",
+      "name": "Validate Duration",
       "sourceRepo": "Community",
       "pluginName": "compareFileDurationRatio",
       "version": "1.0.0",
@@ -42,130 +41,127 @@
         "lessThan": "100.5"
       },
       "position": {
-        "x": 0,
-        "y": 300
+        "x": 300,
+        "y": 200
       },
       "fpEnabled": true
     },
     {
-      "id": "size",
-      "name": "Reject larger or extreme shrinkage",
+      "id": "MvSizes01",
+      "name": "Validate File Size",
       "sourceRepo": "Community",
       "pluginName": "compareFileSizeRatio",
       "version": "2.0.0",
       "inputsDB": {
         "greaterThan": "40",
-        "lessThan": "100.1"
+        "lessThan": "100"
       },
       "position": {
-        "x": 0,
-        "y": 450
+        "x": 300,
+        "y": 300
       },
       "fpEnabled": true
     },
     {
-      "id": "health",
+      "id": "MvHealt01",
       "name": "Run Health Check",
       "sourceRepo": "Community",
       "pluginName": "runHealthCheck",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
-        "y": 600
+        "x": 300,
+        "y": 400
       },
       "fpEnabled": true
     },
     {
-      "id": "replace",
-      "name": "Replace Original File — TEST COPIES ONLY",
+      "id": "MvRepla01",
+      "name": "Replace Original File",
       "sourceRepo": "Community",
       "pluginName": "replaceOriginalFile",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 0,
-        "y": 750
+        "x": 300,
+        "y": 500
       },
       "fpEnabled": true
     },
     {
-      "id": "fail",
-      "name": "Reject output; retain original",
+      "id": "MvFail001",
+      "name": "Reject Output - Keep Original",
       "sourceRepo": "Community",
       "pluginName": "failFlow",
       "version": "1.0.0",
-      "inputsDB": {},
       "position": {
-        "x": 400,
-        "y": 450
+        "x": 650,
+        "y": 350
       },
       "fpEnabled": true
     }
   ],
   "flowEdges": [
     {
-      "source": "input",
+      "source": "MvInput01",
       "sourceHandle": "1",
-      "target": "optimize",
+      "target": "MvOptim01",
       "targetHandle": null,
-      "id": "edge0"
+      "id": "MvEdge001"
     },
     {
-      "source": "optimize",
+      "source": "MvOptim01",
       "sourceHandle": "1",
-      "target": "duration",
+      "target": "MvDurat01",
       "targetHandle": null,
-      "id": "edge1"
+      "id": "MvEdge002"
     },
     {
-      "source": "duration",
+      "source": "MvDurat01",
       "sourceHandle": "1",
-      "target": "size",
+      "target": "MvSizes01",
       "targetHandle": null,
-      "id": "edge2"
+      "id": "MvEdge003"
     },
     {
-      "source": "duration",
+      "source": "MvDurat01",
       "sourceHandle": "2",
-      "target": "fail",
+      "target": "MvFail001",
       "targetHandle": null,
-      "id": "edge3"
+      "id": "MvEdge004"
     },
     {
-      "source": "duration",
+      "source": "MvDurat01",
       "sourceHandle": "3",
-      "target": "fail",
+      "target": "MvFail001",
       "targetHandle": null,
-      "id": "edge4"
+      "id": "MvEdge005"
     },
     {
-      "source": "size",
+      "source": "MvSizes01",
       "sourceHandle": "1",
-      "target": "health",
+      "target": "MvHealt01",
       "targetHandle": null,
-      "id": "edge5"
+      "id": "MvEdge006"
     },
     {
-      "source": "size",
+      "source": "MvSizes01",
       "sourceHandle": "2",
-      "target": "fail",
+      "target": "MvFail001",
       "targetHandle": null,
-      "id": "edge6"
+      "id": "MvEdge007"
     },
     {
-      "source": "size",
+      "source": "MvSizes01",
       "sourceHandle": "3",
-      "target": "fail",
+      "target": "MvFail001",
       "targetHandle": null,
-      "id": "edge7"
+      "id": "MvEdge008"
     },
     {
-      "source": "health",
+      "source": "MvHealt01",
       "sourceHandle": "1",
-      "target": "replace",
+      "target": "MvRepla01",
       "targetHandle": null,
-      "id": "edge8"
+      "id": "MvEdge009"
     }
   ]
 }

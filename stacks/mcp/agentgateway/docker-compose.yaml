@@ -23,6 +23,7 @@ services:
       REDIRECT_URI: ${REDIRECT_URI:-https://agentgateway.theblaskies.com/oauth/callback}
       OIDC_COOKIE_SECRET: ${OIDC_COOKIE_SECRET:-}
       HA_MCP_TOKEN: ${HA_MCP_TOKEN:?Set HA_MCP_TOKEN in Komodo}
+      UNIFI_MCP_TOKEN: ${UNIFI_MCP_TOKEN:-}
 
     volumes:
       - ${AGENTGATEWAY_DATA_DIR:-/mnt/user/appdata/agentgateway}:/config
