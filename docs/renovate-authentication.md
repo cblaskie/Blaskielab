@@ -1,10 +1,10 @@
 # Renovate authentication and diagnostics
 
-This guide applies to .github/workflows/run-renovate.yml, not the separate Unraid/Komodo Renovate container. The existing schedule, catch-up behavior, action version and repository update policy are unchanged.
+GitHub Actions (.github/workflows/run-renovate.yml) is the centralized Renovate runner. Its explicit repository allowlist contains cblaskie/Blaskielab, cblaskie/kometa-config and cblaskie/sherbon-homeassistant. Autodiscovery is disabled. The existing weekly schedule, action version and per-repository update policies are retained; manual schedule and catch-up overrides now apply to all three repositories.
 
 ## GitHub repository token
 
-In Settings > Secrets and variables > Actions, keep the existing RENOVATE_TOKEN. Use a dedicated account/token scoped to Blaskielab where possible. For a fine-grained PAT:
+In Settings > Secrets and variables > Actions, keep the existing RENOVATE_TOKEN. Use a dedicated account/token scoped to exactly these three repositories where possible. For a fine-grained PAT:
 
 | Repository permission | Access |
 | --- | --- |
@@ -16,6 +16,24 @@ In Settings > Secrets and variables > Actions, keep the existing RENOVATE_TOKEN.
 | Workflows | Read/write (only for workflow updates) |
 
 Enable the dependency graph and Dependabot alerts in repository security settings, and ensure the token owner has repository access. The workflow's built-in GITHUB_TOKEN permissions are separate from RENOVATE_TOKEN. A classic PAT or GitHub App uses different scopes/permissions; consult the official documentation. Do not grant unrelated privileges.
+
+## Retire the standalone runner
+
+Before merging, verify the Actions token has the required permissions on all three repositories, and check their Renovate configuration/onboarding status. Do not run two runners concurrently. Disable automatic deployment of the Renovate stack in Komodo, then stop the local runner on Unraid:
+
+```sh
+docker update --restart=no renovate
+docker stop renovate
+docker ps -a --filter name=renovate
+```
+
+After merging, run **Run Renovate Now** on main with catch_up disabled. Manual runs override repository schedules and can create or update PRs. Inspect logs for each repository's completion and access/configuration errors; success of the workflow alone does not prove each repository was processed. If a repository requires onboarding, review the generated onboarding PR before merging it. Keep /mnt/user/appdata/renovate and the stopped container until all three are verified. Then remove the obsolete Komodo stack and container manually. No automatic removal is performed by merging this change.
+
+If migration fails, disable the GitHub Actions Renovate workflow and wait for active runs to finish before restoring the previous local stack revision and restarting its container. Do not restore continuous restart-loop behavior; use a deliberate schedule if retaining the local runner. Do not delete retained appdata or revoke shared credentials until their usage is verified.
+
+## Obie Bot author and avatar
+
+The runner sets RENOVATE_GIT_AUTHOR to Obie Bot <renovate@theblaskies.com>, preserving the standalone runner's commit author. Register or verify this email at https://gravatar.com/ and assign an avatar for email-based clients such as GitLens. This requires mailbox access and does not change the GitHub pull request author. PR identity follows the authenticated token; a separate GitHub account or GitHub App is required for a distinct GitHub bot profile and avatar. No account or avatar is created by this workflow.
 
 ## Optional registry credentials
 

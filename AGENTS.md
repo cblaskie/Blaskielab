@@ -20,7 +20,7 @@
 - Keep the validator compatible with the deployed Renovate release; verify schema migrations before applying them.
 - Preserve approval requirements for critical infrastructure and major upgrades.
 - Review CI results before merging. Do not bypass failed checks or claim unverified checks passed.
-- The GitHub Actions Renovate runner uses a dedicated RENOVATE_TOKEN secret scoped to this repository. For a fine-grained PAT, grant Contents, Pull requests and Issues read/write, Metadata read, Dependabot alerts read for vulnerability fixes, and Workflows read/write only if workflow updates are needed. Follow the official permissions guidance for other token types and optional features.
+- The GitHub Actions Renovate runner uses a dedicated RENOVATE_TOKEN secret scoped to the three repositories explicitly listed in the workflow (Blaskielab, kometa-config and sherbon-homeassistant). For a fine-grained PAT, grant Contents, Pull requests and Issues read/write, Metadata read, Dependabot alerts read for vulnerability fixes, and Workflows read/write only if workflow updates are needed. Follow the official permissions guidance for other token types and optional features.
 - Optional Docker Hub and GHCR credentials are read-only registry credentials stored as GitHub Actions secret pairs; never commit them or inject them into repository-level renovate.json.
 - Keep debug logging opt-in and avoid sharing unredacted logs. Do not broaden workflow permissions or suppress authentication warnings to hide failures.
 - See [Renovate authentication](docs/renovate-authentication.md) for setup and troubleshooting.

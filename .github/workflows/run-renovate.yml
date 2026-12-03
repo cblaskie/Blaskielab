@@ -86,7 +86,8 @@ jobs:
           token: ${{ secrets.RENOVATE_TOKEN }}
         env:
           RENOVATE_PLATFORM: github
-          RENOVATE_REPOSITORIES: cblaskie/Blaskielab
+          RENOVATE_REPOSITORIES: "cblaskie/Blaskielab,cblaskie/kometa-config,cblaskie/sherbon-homeassistant"
+          RENOVATE_GIT_AUTHOR: "Obie Bot <renovate@theblaskies.com>"
           RENOVATE_AUTODISCOVER: "false"
           RENOVATE_FORCE: ${{ github.event_name == 'workflow_dispatch' && (inputs.catch_up && '{"schedule":null,"prConcurrentLimit":40,"prHourlyLimit":4}' || '{"schedule":null}') || '{}' }}
           LOG_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_logging && 'debug' || 'info' }}
