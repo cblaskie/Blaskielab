@@ -1,3 +1,14 @@
 **/.env
 **/.env.*
 !**/.env.example
+
+# Local environment backups and private key material
+**/.env~
+**/.env-*
+**/*.env
+**/*.env.local
+**/*.env.bak
+**/*.key
+**/*.p12
+**/*.pfx
+# Public certificates and .env.example templates remain trackable.
