@@ -35,7 +35,7 @@ services:
       - infra_net
 
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:d704e84f88300eb6ab001ab15720a2330ff99169cf9f94d6b8fcc44b63a84c84
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
     container_name: paperless
     restart: unless-stopped
     env_file:
@@ -64,7 +64,7 @@ services:
       - traefik.http.routers.paperless.middlewares=paperless-headers
 
   paperless-ai:
-    image: clusterzx/paperless-ai:latest@sha256:bea1e218755ba7940da9748ce64e3d7020f15059eab8eb5c6e5470d3d60436a6
+    image: clusterzx/paperless-ai:latest@sha256:06eff1aae856583de019ddd5d166e1df266e6bd82e004a430cd3a0efd695f222
     container_name: paperless-ai
     restart: unless-stopped
     env_file:
