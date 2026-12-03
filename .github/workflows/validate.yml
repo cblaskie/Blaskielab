@@ -39,6 +39,9 @@ jobs:
           # MCP placeholders for CI validation only
           export HA_MCP_TOKEN="ci-placeholder"
           export UNIFI_MCP_TOKEN="ci-placeholder"
+
+          # CI-only values for stacks whose runtime environment lives in Komodo
+          export UNIFI_API_KEY="ci-placeholder"
           
           find . -type f \( -name "docker-compose.yml" -o -name "docker-compose.yaml" -o -name "compose.yml" -o -name "compose.yaml" \) | while read -r file; do
             echo "Checking: $file"
