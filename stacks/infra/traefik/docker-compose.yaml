@@ -1,6 +1,6 @@
 services:
   docker-socket-proxy:
-    image: ghcr.io/tecnativa/docker-socket-proxy@sha256:1f3a6f303320723d199d2316a3e82b2e2685d86c275d5e3deeaf182573b47476
+    image: ghcr.io/tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
     container_name: docker-socket-proxy
     restart: unless-stopped
 
@@ -20,7 +20,7 @@ services:
 
 
   traefik:
-    image: traefik@sha256:c8a121e4bb1347e8fd52657fab12f2cb70b68f8a018895e2068f92c9e519b9c2
+    image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: traefik
     restart: unless-stopped
 
@@ -48,7 +48,7 @@ services:
       - proxy_net
 
   error-pages:
-    image: ghcr.io/tarampampam/error-pages:latest@sha256:6d42b5d6e1a014fa2373e3587f9e85c25589a089fd5f6fc4f2a496858f5e365d
+    image: ghcr.io/tarampampam/error-pages:latest@sha256:1ce7f4f89bfc0aa925f9c3f88202e038faf7ae92761452b73072a28c8378d2e7
     container_name: error-pages
     restart: unless-stopped
     environment:

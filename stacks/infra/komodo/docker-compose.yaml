@@ -1,6 +1,6 @@
 services:
   komodo-core:
-    image: ghcr.io/moghtech/komodo-core:2
+    image: ghcr.io/moghtech/komodo-core:2@sha256:91b2afd7b3bb2abea0ebd3046d65ec457eb1f3d505868d1d60cb0f8562490ef9
     init: true
     container_name: komodo-core
     restart: unless-stopped
@@ -40,7 +40,7 @@ services:
   # Apply middleware
       - "traefik.http.routers.komodo.middlewares=komodo-headers"
   komodo-periphery:
-    image: ghcr.io/moghtech/komodo-periphery:2
+    image: ghcr.io/moghtech/komodo-periphery:2@sha256:fb4b52961fcce7a31e3776930e422967b6640f653de876f59f26dea243e29beb
     init: true
     container_name: komodo-periphery
     restart: unless-stopped
