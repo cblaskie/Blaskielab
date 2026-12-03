@@ -1,0 +1,47 @@
+{
+  "folders": [
+    {
+      "name": "Git Repositories",
+      "path": "/mnt/repos"
+    },
+    {
+      "name": "Appdata",
+      "path": "/mnt/appdata-config"
+    },
+    {
+      "name": "Scratch & Testing",
+      "path": "/workspace/scratch"
+    }
+  ],
+  "settings": {
+    "git.autofetch": true,
+    "git.confirmSync": true,
+    "git.enableSmartCommit": false,
+    "files.exclude": {
+      "**/.git": true,
+      "**/*.db": true,
+      "**/*.db-wal": true,
+      "**/*.db-shm": true,
+      "**/__pycache__": true,
+      "**/node_modules": true,
+      "**/.env": true
+    },
+    "search.exclude": {
+      "**/logs/**": true,
+      "**/cache/**": true,
+      "**/backups/**": true,
+      "**/*.db*": true,
+      "**/.env": true,
+      "**/.env.*": true,
+      "**/code-server/home/**": true
+    },
+    "files.watcherExclude": {
+      "**/logs/**": true,
+      "**/cache/**": true,
+      "**/backups/**": true,
+      "**/*.db*": true,
+      "**/node_modules/**": true,
+      "**/code-server/home/**": true
+    }
+  }
+}
