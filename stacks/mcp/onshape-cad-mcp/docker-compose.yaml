@@ -13,6 +13,7 @@ services:
       TZ: ${TZ:-America/New_York}
       ONSHAPE_API_KEY: ${ONSHAPE_API_KEY:?Set ONSHAPE_API_KEY in Komodo}
       ONSHAPE_API_SECRET: ${ONSHAPE_API_SECRET:?Set ONSHAPE_API_SECRET in Komodo}
+      SUPERGATEWAY_API_KEY: ${ONSHAPE_CAD_MCP_TOKEN:?Set ONSHAPE_CAD_MCP_TOKEN in Komodo}
       HOME: /data
     volumes:
       - ${ONSHAPE_CAD_DATA_DIR:-/mnt/user/appdata/onshape-cad-mcp}:/data
