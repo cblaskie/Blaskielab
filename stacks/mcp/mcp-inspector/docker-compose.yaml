@@ -8,6 +8,8 @@ services:
     environment:
       TZ: ${TZ:-America/New_York}
       ALLOWED_ORIGINS: https://${MCP_INSPECTOR_DOMAIN:-inspector.theblaskies.com}
+      # Containers have no OS keychain; keep OAuth secrets session-only.
+      MCP_INSPECTOR_SECRET_STORE: memory
     # Keep the image's non-root user and native API authentication.
     # No host ports, Docker socket, host mounts or durable OAuth secrets.
     networks:
