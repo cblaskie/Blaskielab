@@ -1,0 +1,32 @@
+name: mcp-inspector
+
+services:
+  mcp-inspector:
+    image: ghcr.io/modelcontextprotocol/inspector:2.17.0
+    container_name: mcp-inspector
+    restart: "no"
+    environment:
+      TZ: ${TZ:-America/New_York}
+      ALLOWED_ORIGINS: https://${MCP_INSPECTOR_DOMAIN:-inspector.theblaskies.com}
+    # Keep the image's non-root user and native API authentication.
+    # No host ports, Docker socket, host mounts or durable OAuth secrets.
+    networks:
+      - proxy_net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy_net"
+      - "traefik.http.routers.mcp-inspector.rule=Host(`${MCP_INSPECTOR_DOMAIN:-inspector.theblaskies.com}`)"
+      - "traefik.http.routers.mcp-inspector.entrypoints=websecure"
+      - "traefik.http.routers.mcp-inspector.tls=true"
+      - "traefik.http.routers.mcp-inspector.tls.certresolver=cloudflare"
+      - "traefik.http.routers.mcp-inspector.middlewares=pocketid-auth@file"
+      - "traefik.http.routers.mcp-inspector.service=mcp-inspector"
+      - "traefik.http.services.mcp-inspector.loadbalancer.server.port=6274"
+
+networks:
+  proxy_net:
+    external: true
