@@ -1,0 +1,167 @@
+{
+  "name": "Blaskielab Television",
+  "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
+  "tags": "blaskielab,television,plex",
+  "flowPlugins": [
+    {
+      "id": "TvInput01",
+      "name": "Input File",
+      "sourceRepo": "Community",
+      "pluginName": "inputFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvOptim01",
+      "name": "Blaskielab Television",
+      "sourceRepo": "Community",
+      "pluginName": "runClassicTranscodePlugin",
+      "version": "2.0.0",
+      "inputsDB": {
+        "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Television"
+      },
+      "position": {
+        "x": 300,
+        "y": 100
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvDurat01",
+      "name": "Validate Duration",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileDurationRatio",
+      "version": "1.0.0",
+      "inputsDB": {
+        "greaterThan": "99.5",
+        "lessThan": "100.5"
+      },
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvSizes01",
+      "name": "Validate File Size",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileSizeRatio",
+      "version": "2.0.0",
+      "inputsDB": {
+        "greaterThan": "40",
+        "lessThan": "100"
+      },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvHealt01",
+      "name": "Run Health Check",
+      "sourceRepo": "Community",
+      "pluginName": "runHealthCheck",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 400
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvRepla01",
+      "name": "Replace Original File",
+      "sourceRepo": "Community",
+      "pluginName": "replaceOriginalFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 500
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "TvFail001",
+      "name": "Reject Output - Keep Original",
+      "sourceRepo": "Community",
+      "pluginName": "failFlow",
+      "version": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 350
+      },
+      "fpEnabled": true
+    }
+  ],
+  "flowEdges": [
+    {
+      "source": "TvInput01",
+      "sourceHandle": "1",
+      "target": "TvOptim01",
+      "targetHandle": null,
+      "id": "TvEdge001"
+    },
+    {
+      "source": "TvOptim01",
+      "sourceHandle": "1",
+      "target": "TvDurat01",
+      "targetHandle": null,
+      "id": "TvEdge002"
+    },
+    {
+      "source": "TvDurat01",
+      "sourceHandle": "1",
+      "target": "TvSizes01",
+      "targetHandle": null,
+      "id": "TvEdge003"
+    },
+    {
+      "source": "TvDurat01",
+      "sourceHandle": "2",
+      "target": "TvFail001",
+      "targetHandle": null,
+      "id": "TvEdge004"
+    },
+    {
+      "source": "TvDurat01",
+      "sourceHandle": "3",
+      "target": "TvFail001",
+      "targetHandle": null,
+      "id": "TvEdge005"
+    },
+    {
+      "source": "TvSizes01",
+      "sourceHandle": "1",
+      "target": "TvHealt01",
+      "targetHandle": null,
+      "id": "TvEdge006"
+    },
+    {
+      "source": "TvSizes01",
+      "sourceHandle": "2",
+      "target": "TvFail001",
+      "targetHandle": null,
+      "id": "TvEdge007"
+    },
+    {
+      "source": "TvSizes01",
+      "sourceHandle": "3",
+      "target": "TvFail001",
+      "targetHandle": null,
+      "id": "TvEdge008"
+    },
+    {
+      "source": "TvHealt01",
+      "sourceHandle": "1",
+      "target": "TvRepla01",
+      "targetHandle": null,
+      "id": "TvEdge009"
+    }
+  ]
+}

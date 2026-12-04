@@ -4,25 +4,34 @@ services:
     container_name: code-server
     restart: unless-stopped
 
-    user: "0:0"
-    working_dir: /mnt
+    user: "99:100"
+    working_dir: /mnt/repos
+    security_opt:
+      - no-new-privileges:true
 
     environment:
-      TZ: ${TZ}
-      AUTH: none
-      DOCKER_HOST: tcp://docker-socket-proxy:2375
+      TZ: ${TZ:-America/New_York}
+      HOME: /workspace/home
+      XDG_CONFIG_HOME: /workspace/home/.config
+      XDG_DATA_HOME: /workspace/home/.local/share
+      SSH_AUTH_SOCK: /tmp/code-server-ssh/agent.sock
 
-    entrypoint: /entrypoint.sh
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
 
     volumes:
+      # Host-staged passwd preserves the image accounts and adds UID 99.
+      - /mnt/user/appdata/code-server/passwd:/etc/passwd:ro
+
       # Entrypoint script
       - /mnt/user/appdata/code-server/entrypoint.sh:/entrypoint.sh:ro
 
-      # code-server config/state
-      - /mnt/user/appdata/code-server/config:/home/coder/.config
+      # Persistent home, editor state and extensions
+      - /mnt/user/appdata/code-server/home:/workspace/home
+      - /mnt/user/appdata/code-server/workspaces:/workspace/workspaces
+      - /mnt/user/appdata/code-server/scratch:/workspace/scratch
 
-      # extensions list (plain text)
-      - /mnt/user/appdata/code-server/extensions/extensions.json:/home/coder/extensions.json:ro
+      # Extension IDs, one per line (legacy filename)
+      - /mnt/user/appdata/code-server/extensions/extensions.json:/workspace/extensions.txt:ro
 
       # Git working directory
       - /mnt/user/repos:/mnt/repos

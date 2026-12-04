@@ -1,0 +1,167 @@
+{
+  "name": "Blaskielab Anime",
+  "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
+  "tags": "blaskielab,anime,plex",
+  "flowPlugins": [
+    {
+      "id": "AnInput01",
+      "name": "Input File",
+      "sourceRepo": "Community",
+      "pluginName": "inputFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnOptim01",
+      "name": "Blaskielab Anime",
+      "sourceRepo": "Community",
+      "pluginName": "runClassicTranscodePlugin",
+      "version": "2.0.0",
+      "inputsDB": {
+        "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Anime"
+      },
+      "position": {
+        "x": 300,
+        "y": 100
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnDurat01",
+      "name": "Validate Duration",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileDurationRatio",
+      "version": "1.0.0",
+      "inputsDB": {
+        "greaterThan": "99.5",
+        "lessThan": "100.5"
+      },
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnSizes01",
+      "name": "Validate File Size",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileSizeRatio",
+      "version": "2.0.0",
+      "inputsDB": {
+        "greaterThan": "40",
+        "lessThan": "100"
+      },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnHealt01",
+      "name": "Run Health Check",
+      "sourceRepo": "Community",
+      "pluginName": "runHealthCheck",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 400
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnRepla01",
+      "name": "Replace Original File",
+      "sourceRepo": "Community",
+      "pluginName": "replaceOriginalFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 500
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "AnFail001",
+      "name": "Reject Output - Keep Original",
+      "sourceRepo": "Community",
+      "pluginName": "failFlow",
+      "version": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 350
+      },
+      "fpEnabled": true
+    }
+  ],
+  "flowEdges": [
+    {
+      "source": "AnInput01",
+      "sourceHandle": "1",
+      "target": "AnOptim01",
+      "targetHandle": null,
+      "id": "AnEdge001"
+    },
+    {
+      "source": "AnOptim01",
+      "sourceHandle": "1",
+      "target": "AnDurat01",
+      "targetHandle": null,
+      "id": "AnEdge002"
+    },
+    {
+      "source": "AnDurat01",
+      "sourceHandle": "1",
+      "target": "AnSizes01",
+      "targetHandle": null,
+      "id": "AnEdge003"
+    },
+    {
+      "source": "AnDurat01",
+      "sourceHandle": "2",
+      "target": "AnFail001",
+      "targetHandle": null,
+      "id": "AnEdge004"
+    },
+    {
+      "source": "AnDurat01",
+      "sourceHandle": "3",
+      "target": "AnFail001",
+      "targetHandle": null,
+      "id": "AnEdge005"
+    },
+    {
+      "source": "AnSizes01",
+      "sourceHandle": "1",
+      "target": "AnHealt01",
+      "targetHandle": null,
+      "id": "AnEdge006"
+    },
+    {
+      "source": "AnSizes01",
+      "sourceHandle": "2",
+      "target": "AnFail001",
+      "targetHandle": null,
+      "id": "AnEdge007"
+    },
+    {
+      "source": "AnSizes01",
+      "sourceHandle": "3",
+      "target": "AnFail001",
+      "targetHandle": null,
+      "id": "AnEdge008"
+    },
+    {
+      "source": "AnHealt01",
+      "sourceHandle": "1",
+      "target": "AnRepla01",
+      "targetHandle": null,
+      "id": "AnEdge009"
+    }
+  ]
+}

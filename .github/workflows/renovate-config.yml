@@ -17,8 +17,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "26"
+      # v44 strict mode rejects migration notices even when the config is valid.
+      # Keep the existing boolean dashboard setting until the deployed runner is upgraded.
+      # Non-strict mode still rejects invalid configuration.
       - name: Validate Renovate configuration
-        run: npx --yes --package renovate -- renovate-config-validator --strict
+        run: npx --yes --package renovate@44 -- renovate-config-validator

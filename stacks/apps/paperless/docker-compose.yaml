@@ -2,7 +2,7 @@ name: paperless
 
 services:
   paperless-redis:
-    image: redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    image: redis:8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
     container_name: paperless-redis
     restart: unless-stopped
     command: redis-server --save "" --appendonly no

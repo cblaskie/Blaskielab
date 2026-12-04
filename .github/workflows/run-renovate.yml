@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+      debug_logging:
+        description: "Enable debug logging for this run only"
+        required: false
+        type: boolean
+        default: false
 
   schedule:
     - cron: "0 3 * * 1"
@@ -27,22 +32,75 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Verify Renovate GitHub secret
+      - name: Verify Obie Bot credentials
         env:
-          HAS_TOKEN: ${{ secrets.RENOVATE_TOKEN != '' }}
+          HAS_CLIENT_ID: ${{ vars.RENOVATE_APP_CLIENT_ID != '' }}
+          HAS_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY != '' }}
         run: |
-          if [ "$HAS_TOKEN" != "true" ]; then
-            echo "::error::Add a repository Actions secret named RENOVATE_TOKEN before running."
+          if [ "$HAS_CLIENT_ID" != "true" ] || [ "$HAS_PRIVATE_KEY" != "true" ]; then
+            echo "::error::Set RENOVATE_APP_CLIENT_ID (variable) and RENOVATE_APP_PRIVATE_KEY (secret)."
             exit 1
           fi
 
+      - name: Prepare optional registry authentication
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          rules = []
+          for label, host, prefix in (
+              ("Docker Hub", "docker.io", "DOCKERHUB"),
+              ("GHCR", "ghcr.io", "GHCR"),
+          ):
+              username = os.environ.get(prefix + "_USERNAME", "")
+              token = os.environ.get(prefix + "_TOKEN", "")
+              if username and token:
+                  rules.append({
+                      "hostType": "docker",
+                      "matchHost": host,
+                      "username": username,
+                      "password": token,
+                  })
+                  print(f"{label}: explicit authentication configured")
+              elif username or token:
+                  print(f"::warning::{label}: incomplete secret pair; skipping explicit authentication")
+              else:
+                  print(f"{label}: no optional credentials configured")
+          if rules:
+              value = json.dumps(rules, separators=(",", ":"), ensure_ascii=True)
+              # Mask the serialized form too, including JSON-escaped credentials.
+              print("::add-mask::" + value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+                  env.write("RENOVATE_HOST_RULES=" + value + "\n")
+          PY
+
+      - name: Generate Obie Bot installation token
+        id: renovate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: cblaskie
+          repositories: |
+            Blaskielab
+            kometa-config
+            sherbon-homeassistant
+
       - name: Run Renovate
+        timeout-minutes: 55
         uses: renovatebot/github-action@v46.3.13
         with:
-          token: ${{ secrets.RENOVATE_TOKEN }}
+          token: ${{ steps.renovate-token.outputs.token }}
         env:
           RENOVATE_PLATFORM: github
-          RENOVATE_REPOSITORIES: cblaskie/Blaskielab
+          RENOVATE_REPOSITORIES: "cblaskie/Blaskielab,cblaskie/kometa-config,cblaskie/sherbon-homeassistant"
           RENOVATE_AUTODISCOVER: "false"
           RENOVATE_FORCE: ${{ github.event_name == 'workflow_dispatch' && (inputs.catch_up && '{"schedule":null,"prConcurrentLimit":40,"prHourlyLimit":4}' || '{"schedule":null}') || '{}' }}
-          LOG_LEVEL: info
+          LOG_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_logging && 'debug' || 'info' }}

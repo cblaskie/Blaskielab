@@ -1,0 +1,167 @@
+{
+  "name": "Blaskielab Movies",
+  "description": "HEVC NVENC optimization, audio and subtitle cleanup, and output validation.",
+  "tags": "blaskielab,movies,plex",
+  "flowPlugins": [
+    {
+      "id": "MvInput01",
+      "name": "Input File",
+      "sourceRepo": "Community",
+      "pluginName": "inputFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvOptim01",
+      "name": "Blaskielab Movies",
+      "sourceRepo": "Community",
+      "pluginName": "runClassicTranscodePlugin",
+      "version": "2.0.0",
+      "inputsDB": {
+        "pluginSourceId": "Local:Tdarr_Plugin_Blaskielab_Movies"
+      },
+      "position": {
+        "x": 300,
+        "y": 100
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvDurat01",
+      "name": "Validate Duration",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileDurationRatio",
+      "version": "1.0.0",
+      "inputsDB": {
+        "greaterThan": "99.5",
+        "lessThan": "100.5"
+      },
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvSizes01",
+      "name": "Validate File Size",
+      "sourceRepo": "Community",
+      "pluginName": "compareFileSizeRatio",
+      "version": "2.0.0",
+      "inputsDB": {
+        "greaterThan": "40",
+        "lessThan": "100"
+      },
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvHealt01",
+      "name": "Run Health Check",
+      "sourceRepo": "Community",
+      "pluginName": "runHealthCheck",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 400
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvRepla01",
+      "name": "Replace Original File",
+      "sourceRepo": "Community",
+      "pluginName": "replaceOriginalFile",
+      "version": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 500
+      },
+      "fpEnabled": true
+    },
+    {
+      "id": "MvFail001",
+      "name": "Reject Output - Keep Original",
+      "sourceRepo": "Community",
+      "pluginName": "failFlow",
+      "version": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 350
+      },
+      "fpEnabled": true
+    }
+  ],
+  "flowEdges": [
+    {
+      "source": "MvInput01",
+      "sourceHandle": "1",
+      "target": "MvOptim01",
+      "targetHandle": null,
+      "id": "MvEdge001"
+    },
+    {
+      "source": "MvOptim01",
+      "sourceHandle": "1",
+      "target": "MvDurat01",
+      "targetHandle": null,
+      "id": "MvEdge002"
+    },
+    {
+      "source": "MvDurat01",
+      "sourceHandle": "1",
+      "target": "MvSizes01",
+      "targetHandle": null,
+      "id": "MvEdge003"
+    },
+    {
+      "source": "MvDurat01",
+      "sourceHandle": "2",
+      "target": "MvFail001",
+      "targetHandle": null,
+      "id": "MvEdge004"
+    },
+    {
+      "source": "MvDurat01",
+      "sourceHandle": "3",
+      "target": "MvFail001",
+      "targetHandle": null,
+      "id": "MvEdge005"
+    },
+    {
+      "source": "MvSizes01",
+      "sourceHandle": "1",
+      "target": "MvHealt01",
+      "targetHandle": null,
+      "id": "MvEdge006"
+    },
+    {
+      "source": "MvSizes01",
+      "sourceHandle": "2",
+      "target": "MvFail001",
+      "targetHandle": null,
+      "id": "MvEdge007"
+    },
+    {
+      "source": "MvSizes01",
+      "sourceHandle": "3",
+      "target": "MvFail001",
+      "targetHandle": null,
+      "id": "MvEdge008"
+    },
+    {
+      "source": "MvHealt01",
+      "sourceHandle": "1",
+      "target": "MvRepla01",
+      "targetHandle": null,
+      "id": "MvEdge009"
+    }
+  ]
+}
