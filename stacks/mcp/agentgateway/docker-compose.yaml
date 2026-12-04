@@ -24,6 +24,8 @@ services:
       OIDC_COOKIE_SECRET: ${OIDC_COOKIE_SECRET:-}
       HA_MCP_TOKEN: ${HA_MCP_TOKEN:?Set HA_MCP_TOKEN in Komodo}
       UNIFI_MCP_TOKEN: ${UNIFI_MCP_TOKEN:-}
+      # Optional short-lived hosted Onshape MCP OAuth access token.
+      ONSHAPE_ACCESS_TOKEN: ${ONSHAPE_ACCESS_TOKEN:-}
 
     volumes:
       - ${AGENTGATEWAY_DATA_DIR:-/mnt/user/appdata/agentgateway}:/config
