@@ -23,6 +23,6 @@ Use Streamable HTTP, starting with tools/list (no write calls).
 
 For a pre-registered OAuth client, register `https://inspector.theblaskies.com/oauth/callback` with the appropriate authorization server. Dynamic registration may do this automatically. The callback follows the browser origin. Do not reuse the Agent Gateway dashboard callback. Inspector login does not automatically authenticate upstream MCP connections or renew Agent Gateway's credentials.
 
-This configuration exposes only the v2 UI/API listener on port 6274. MCP Apps sandbox and dedicated-origin rendering are intentionally not exposed. OAuth credentials are session-only (no persistent volume); reauthenticate after restart. The image runs as its supplied non-root node user. No Docker socket or host filesystem mounts are provided.
+This configuration exposes only the v2 UI/API listener on port 6274. MCP Apps sandbox and dedicated-origin rendering are intentionally not exposed. OAuth credentials are explicitly stored in memory (`MCP_INSPECTOR_SECRET_STORE: memory`); no OS keychain or persistent volume is required. This is fixed in Compose, so no additional Komodo environment variable is needed. Reauthenticate after restart. The image runs as its supplied non-root node user. No Docker socket or host filesystem mounts are provided.
 
 Reference: https://github.com/modelcontextprotocol/inspector/blob/main/docs/docker.md
