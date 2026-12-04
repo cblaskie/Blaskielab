@@ -1,0 +1,29 @@
+name: onshape-cad-mcp
+services:
+  onshape-cad-mcp:
+    container_name: onshape-cad-mcp
+    build:
+      context: .
+      args:
+        JARVIS_REF: ${JARVIS_REF:-main}
+    restart: unless-stopped
+    init: true
+    user: "99:100"
+    environment:
+      TZ: ${TZ:-America/New_York}
+      ONSHAPE_API_KEY: ${ONSHAPE_API_KEY:?Set ONSHAPE_API_KEY in Komodo}
+      ONSHAPE_API_SECRET: ${ONSHAPE_API_SECRET:?Set ONSHAPE_API_SECRET in Komodo}
+      HOME: /data
+    volumes:
+      - ${ONSHAPE_CAD_DATA_DIR:-/mnt/user/appdata/onshape-cad-mcp}:/data
+    networks:
+      - proxy_net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    labels:
+      - "traefik.enable=false"
+networks:
+  proxy_net:
+    external: true
