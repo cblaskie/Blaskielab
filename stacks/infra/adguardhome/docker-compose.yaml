@@ -1,6 +1,6 @@
 services:
   adguardhome:
-    image: adguard/adguardhome@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0
+    image: adguard/adguardhome@sha256:53ab56791bd418ba6675f8a57ff48e4c24333cfe01dd522af9373d33527ce54d
     container_name: adguardhome
     hostname: adguardhome
     restart: unless-stopped

@@ -1,6 +1,6 @@
 services:
   paperless-postgres:
-    image: postgres:16@sha256:c1b3783309b6499c795eed7c20135a1a4d25cae1b575c3d52c6f536129a1b109
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     container_name: paperless-postgres
     restart: unless-stopped
 

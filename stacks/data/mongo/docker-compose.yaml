@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:9@sha256:dc28ed5a9d0fc616903c3f463bb1e53b92b49f441721b91926e87d90bf957ce8
+    image: mongo:9@sha256:f3ab7aaf2a3e69494655e418eb450569a0bb6a1a913c3dc624245a0000bfaf4b
     container_name: mongoDB
     restart: unless-stopped
 
