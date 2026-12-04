@@ -22,6 +22,9 @@ Deploy with build enabled. For CLI testing use docker compose up -d --build from
 
 ## Gateway
 
+Set ONSHAPE_CAD_MCP_TOKEN privately in Komodo (generate with `openssl rand -hex 32`). Supergateway requires this key; configure Agent Gateway backend authentication with the matching bearer token. Do not print the rendered Compose environment or share unredacted deployment logs. Rotate any exposed credentials.
+
+
 Internal endpoint: http://onshape-cad-mcp:3000/mcp. No published ports or Traefik router. Add a separate Streamable HTTP target named onshape-cad only after successful initialization. Restrict ALL tools on this target to your administrator identity with onshape:read and onshape:write scopes before exposing it. API keys represent the account owner, not the calling user. The shared proxy_net is not an authentication boundary: other containers on it can reach this backend directly. Restrict network membership or introduce backend authentication before production use. Do not allow untrusted containers to access it. Existing gateway config and OAuth are intentionally unchanged.
 
 Test initialization and tools/list using MCP Inspector on a trusted network. Confirm read-only document inspection before creating a disposable CAD test document. Native Derived creation is not verified. Do not modify an existing production CAD document during testing.
