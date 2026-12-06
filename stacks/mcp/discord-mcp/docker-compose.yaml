@@ -1,0 +1,37 @@
+name: discord-mcp
+services:
+  discord-mcp:
+    container_name: discord-mcp
+    build:
+      context: https://github.com/elmokulc/pydiscord-mcp-server.git#9111f13916f072310806488631aec65ee1e3ff7c
+    image: blaskielab/discord-mcp:9111f13
+    pull_policy: build
+    restart: unless-stopped
+    init: true
+    environment:
+      TZ: ${TZ:-America/New_York}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN in Komodo}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?Set DISCORD_GUILD_ID in Komodo}
+      DISCORD_ALLOWED_GUILD_IDS: '["${DISCORD_GUILD_ID:?Set DISCORD_GUILD_ID in Komodo}"]'
+      DISCORD_INTENT_MESSAGE_CONTENT: "false"
+      DISCORD_INTENT_MEMBERS: "false"
+      DISCORD_ENABLE_DMS: "false"
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8085"
+      MCP_ALLOWED_HOSTS: '["localhost:*","127.0.0.1:*","discord-mcp:8085"]'
+      MCP_ALLOWED_ORIGINS: '[]'
+    stop_grace_period: 45s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=false"
+networks:
+  proxy_net:
+    external: true
