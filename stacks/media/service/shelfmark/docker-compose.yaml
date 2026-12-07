@@ -4,8 +4,8 @@ services:
     container_name: shelfmark
     restart: unless-stopped
     environment:
-      PUID: "${PUID:-99}"
-      PGID: "${PGID:-100}"
+      PUID: "${SHELFMARK_PUID:-99}"
+      PGID: "${SHELFMARK_PGID:-100}"
       TZ: "${TIMEZONE:-America/New_York}"
       UMASK: "0002"
       FLASK_PORT: "8084"
