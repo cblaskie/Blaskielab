@@ -10,22 +10,18 @@ services:
       UMASK: "0002"
       FLASK_PORT: "8084"
       BOOKS_OUTPUT_MODE: folder
-      INGEST_DIR: /books
+      INGEST_DIR: /data/usenet/complete/books
       FILE_ORGANIZATION: rename
       HARDLINK_TORRENTS: "false"
-      DESTINATION_AUDIOBOOK: /audiobooks
+      DESTINATION_AUDIOBOOK: /data/usenet/complete/shelfmark-audiobooks
       HARDLINK_TORRENTS_AUDIOBOOK: "false"
       SESSION_COOKIE_SECURE: "true"
       CALIBRE_WEB_URL: https://grimmory.theblaskies.com
       AUDIOBOOK_LIBRARY_URL: https://audiobookshelf.theblaskies.com
     volumes:
       - /mnt/user/appdata/shelfmark:/config
-      # Same host folder as Grimmory's /bookdrop/books.
-      - /mnt/user/data/usenet/complete/books:/books
-      # Dedicated SABnzbd category: identical path inside both containers.
-      - /mnt/user/data/usenet/complete/shelfmark:/data/usenet/complete/shelfmark
-      # Separate audiobook staging, not a Grimmory watched folder.
-      - /mnt/user/data/usenet/complete/shelfmark-audiobooks:/audiobooks
+      # Match SABnzbd paths for completed downloads and Grimmory BookDrop.
+      - /mnt/user/data/usenet/complete:/data/usenet/complete
     networks:
       - proxy_net
       - media_net
