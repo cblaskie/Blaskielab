@@ -13,7 +13,7 @@ services:
       INGEST_DIR: /data/usenet/complete/books
       FILE_ORGANIZATION: rename
       HARDLINK_TORRENTS: "false"
-      DESTINATION_AUDIOBOOK: /data/usenet/complete/shelfmark-audiobooks
+      DESTINATION_AUDIOBOOK: /data/usenet/complete/audiobooks
       HARDLINK_TORRENTS_AUDIOBOOK: "false"
       SESSION_COOKIE_SECURE: "true"
       CALIBRE_WEB_URL: https://grimmory.theblaskies.com
