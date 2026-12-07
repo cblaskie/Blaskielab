@@ -2,7 +2,7 @@ name: unifi-mcp
 
 services:
   unifi-mcp:
-    image: ghcr.io/enuno/unifi-mcp-server:0.13.0
+    image: ghcr.io/enuno/unifi-mcp-server:0.13.0@sha256:24affcd38a04fb0b36990037e6d9346a1be6d3b813b7a883b0dab847b66feae0
     container_name: unifi-mcp
     restart: unless-stopped
     environment:
