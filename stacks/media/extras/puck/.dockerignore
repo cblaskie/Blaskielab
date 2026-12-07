@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.txt
+!puck.py
+!healthcheck.py
+!tests/
+!tests/*.py
