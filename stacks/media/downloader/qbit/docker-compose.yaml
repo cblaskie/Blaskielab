@@ -1,6 +1,6 @@
 services:
   gluetun:
-    image: qmcgaw/gluetun:latest@sha256:cbafe0945d0fe5a3c55ca64d43a85c5db270458f4c645ee65797b527f6f57a64
+    image: qmcgaw/gluetun:latest@sha256:5ab930829313abb010bd8fbbaff540542568e3e2ee807467539655b1e8edc2d0
     container_name: gluetun
     cap_add:
       - NET_ADMIN
@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest@sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384
+    image: lscr.io/linuxserver/qbittorrent:latest@sha256:d8a89f6696f87d5c8490cdea6c18ce997841dd86444920c17989eb4faddd345a
     container_name: qbittorrent
     network_mode: "service:gluetun"
     environment:

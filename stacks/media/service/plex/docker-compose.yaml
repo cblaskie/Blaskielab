@@ -1,6 +1,6 @@
 services:
   plex:
-    image: ghcr.io/linuxserver/plex:latest@sha256:d6e045dac4ea2ccb94e0aa4441e02dbec9c9d306d650814eb33d20ad497a2107
+    image: ghcr.io/linuxserver/plex:latest@sha256:1e9b3d440cae2c514a0d59d75171d49596f2da40acb013a1dd364155b8060574
     container_name: plex
     restart: unless-stopped
     runtime: nvidia
