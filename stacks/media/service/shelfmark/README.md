@@ -5,7 +5,7 @@ Independent book request service with folder delivery to Grimmory BookDrop.
 ## Komodo
 - Stack name: shelfmark
 - Compose file: stacks/media/service/shelfmark/docker-compose.yaml
-- Copy .env.example into the stack's environment.
+- Copy .env.example into the stack's environment. Use SHELFMARK_PUID=99 and SHELFMARK_PGID=100 to avoid generic Komodo UID/GID overrides. Force recreate after changing these settings.
 - Uses existing proxy_net and media_net.
 - Image: v1.8.0; Renovate can manage future updates and digest pinning.
 
@@ -36,6 +36,9 @@ Create missing directories with owner 99:100. Verify write access, but do not re
 5. Verify folder output /data/usenet/complete/books, rename-only organization, and no torrent hardlinks for ebooks. This matches Grimmory's /bookdrop/books. Test that a completed authorized public-domain ebook appears in BookDrop, then import into the appropriate library.
 6. Configure request approvals for non-admin users. Use authorized download sources.
 7. Audiobooks are staged at /data/usenet/complete/audiobooks until the actual Audiobookshelf library path is confirmed; they do not enter Grimmory's BookDrop. Torrent client integration is not configured.
+
+## Permissions repair
+Stop Shelfmark before correcting ownership of its appdata and the affected books directory to 99:100. Set the shared books and audiobooks directories to mode 2775. Redeploy with force recreate and verify `docker exec shelfmark printenv PUID PGID` reports 99 and 100. Test SABnzbd write access as UID 99 and GID 100 before retrying failed jobs. Do not change global Komodo variables or unrelated library permissions.
 
 ## Existing installations
 After redeploying, verify the effective ebook and audiobook destinations in Settings and replace legacy /books and /audiobooks paths if retained. Remove obsolete remote path mappings for these directories. Select the existing books and audiobooks categories. Because the completed books folder is also Grimmory BookDrop, do not import files in Grimmory until Shelfmark has finished processing them; avoid concurrent automated moves. Verify that same-folder post-processing works with a test download before enabling unattended imports. Check existing failed jobs before retrying; Grimmory may already have imported their files.
