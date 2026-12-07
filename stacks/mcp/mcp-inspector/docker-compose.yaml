@@ -2,7 +2,7 @@ name: mcp-inspector
 
 services:
   mcp-inspector:
-    image: ghcr.io/modelcontextprotocol/inspector:2.17.0
+    image: ghcr.io/modelcontextprotocol/inspector:2.18.0@sha256:7abcad58fa5cdcf9af6635ef13ee41a2fff95eaa3702a01536ab32e8f9f7cbb3
     container_name: mcp-inspector
     restart: "no"
     environment:
