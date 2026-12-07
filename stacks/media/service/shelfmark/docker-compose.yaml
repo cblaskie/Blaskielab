@@ -4,8 +4,8 @@ services:
     container_name: shelfmark
     restart: unless-stopped
     environment:
-      PUID: "${PUID:-99}"
-      PGID: "${PGID:-100}"
+      PUID: "${SHELFMARK_PUID:-99}"
+      PGID: "${SHELFMARK_PGID:-100}"
       TZ: "${TIMEZONE:-America/New_York}"
       UMASK: "0002"
       FLASK_PORT: "8084"
@@ -13,7 +13,7 @@ services:
       INGEST_DIR: /data/usenet/complete/books
       FILE_ORGANIZATION: rename
       HARDLINK_TORRENTS: "false"
-      DESTINATION_AUDIOBOOK: /data/usenet/complete/shelfmark-audiobooks
+      DESTINATION_AUDIOBOOK: /data/usenet/complete/audiobooks
       HARDLINK_TORRENTS_AUDIOBOOK: "false"
       SESSION_COOKIE_SECURE: "true"
       CALIBRE_WEB_URL: https://grimmory.theblaskies.com
