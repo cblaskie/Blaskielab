@@ -24,9 +24,21 @@ services:
       BROWSER: echo
 
     volumes:
-      - /mnt/user/appdata/openclaw/config:/home/node/.openclaw
-      - /mnt/user/appdata/openclaw/workspace:/home/node/.openclaw/workspace
-      - /mnt/user/appdata/openclaw/secrets:/home/node/.config/openclaw
+      - type: bind
+        source: ${OPENCLAW_APPDATA:?Set OPENCLAW_APPDATA in .env}/config
+        target: /home/node/.openclaw
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${OPENCLAW_APPDATA:?Set OPENCLAW_APPDATA in .env}/workspace
+        target: /home/node/.openclaw/workspace
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${OPENCLAW_APPDATA:?Set OPENCLAW_APPDATA in .env}/secrets
+        target: /home/node/.config/openclaw
+        bind:
+          create_host_path: false
 
     ports:
       - "127.0.0.1:18789:18789"

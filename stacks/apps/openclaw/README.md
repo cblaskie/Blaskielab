@@ -4,12 +4,14 @@ Private AI gateway on Vault. The official image uses UID/GID 1000. The stack use
 
 ## 1. Prepare Vault
 
-Run as root on Unraid:
+Use a native filesystem mount, not the /mnt/user SHFS/FUSE share. Vault currently stores all three OpenClaw directories on /mnt/disk2 (XFS). For existing installs, stop the gateway and verify the native directory contains the existing state before changing the mount. No copy or deletion is required for the current disk2 layout. Keep this directory on the selected disk/pool; do not let mover relocate it. Compose refuses to create missing bind source directories.
+
+Run as root on Unraid for a fresh installation:
 
 ```sh
-mkdir -p /mnt/user/appdata/openclaw/{config,workspace,secrets}
-chown 1000:1000 /mnt/user/appdata/openclaw/{config,workspace,secrets}
-chmod 700 /mnt/user/appdata/openclaw/{config,workspace,secrets}
+mkdir -p /mnt/disk2/appdata/openclaw/{config,workspace,secrets}
+chown 1000:1000 /mnt/disk2/appdata/openclaw/{config,workspace,secrets}
+chmod 700 /mnt/disk2/appdata/openclaw/{config,workspace,secrets}
 openssl rand -hex 32
 ```
 
@@ -20,7 +22,7 @@ openssl rand -hex 32
 - Branch: main (after PR merge)
 - Run directory: stacks/apps/openclaw
 - Compose file: docker-compose.yaml
-- Environment: set OPENCLAW_GATEWAY_TOKEN to the generated value in the stack's .env editor. Save the environment. No Komodo secret manager is needed.
+- Environment: set OPENCLAW_GATEWAY_TOKEN to the generated value in the stack's .env editor. Also set OPENCLAW_APPDATA=/mnt/disk2/appdata/openclaw (or the verified native path on a different installation). Save the environment. No Komodo secret manager is needed. Existing installations must keep their current gateway token.
 
 Use a private sibling .env for terminal deployments. Do not commit it; .gitignore already excludes it. Never deploy using the example token. Keep the token and any future provider/channel credentials private, including in backups and logs.
 
@@ -71,6 +73,10 @@ docker exec -it openclaw-gateway node dist/index.js security audit --deep
 ```
 
 Do not publish the gateway externally or give it production credentials until access controls and agent tool permissions are reviewed. Container isolation does not enable OpenClaw's optional agent sandbox. The image uses a moving stable tag; review updates before pulling/redeploying and back up appdata securely. Recreate the container after .env changes; a restart alone will not update its environment. OAuth state, configuration and workspace contain sensitive data and must be protected.
+
+## Recovering from SHFS sidecar publication errors
+
+If onboarding fails with `sidecar publication identity changed`, stop the gateway, verify all three existing directories reside on the native filesystem, update the stack's .env, and pull the updated repository. Retry onboarding using the new mounts. Recreate the existing gateway with Komodo Deploy (not Restart) after onboarding and origin configuration; a stopped existing container retains its old mounts until recreated. Do not delete partial configuration or disable filesystem checks. Verify the effective mounts with `docker inspect openclaw-gateway --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}'`. The error may have another cause if it persists on XFS.
 
 ## References
 
