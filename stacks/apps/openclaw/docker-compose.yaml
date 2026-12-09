@@ -1,0 +1,48 @@
+services:
+  openclaw-gateway:
+    image: ghcr.io/openclaw/openclaw:latest
+    container_name: openclaw-gateway
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+
+    env_file:
+      - .env
+
+    environment:
+      TZ: America/New_York
+      HOME: /home/node
+      OPENCLAW_HOME: /home/node
+      OPENCLAW_STATE_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENCLAW_GATEWAY_PORT: "18789"
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN:?Set OPENCLAW_GATEWAY_TOKEN in .env}
+      OPENCLAW_DISABLE_BONJOUR: "1"
+      TERM: xterm-256color
+      BROWSER: echo
+
+    volumes:
+      - /mnt/user/appdata/openclaw/config:/home/node/.openclaw
+      - /mnt/user/appdata/openclaw/workspace:/home/node/.openclaw/workspace
+      - /mnt/user/appdata/openclaw/secrets:/home/node/.config/openclaw
+
+    ports:
+      - "127.0.0.1:18789:18789"
+
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+
+    security_opt:
+      - no-new-privileges:true
+
+    command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"]
+
+    healthcheck:
+      test: ["CMD", "node", "dist/docker-healthcheck.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
