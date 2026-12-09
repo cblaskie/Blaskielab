@@ -1,0 +1,50 @@
+name: puck
+services:
+  puck:
+    container_name: puck
+    build:
+      context: .
+    image: blaskielab/puck:local
+    pull_policy: build
+    restart: unless-stopped
+    init: true
+    user: "99:100"
+    environment:
+      TZ: ${TZ:-America/New_York}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set Puck bot token in Komodo}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?Set Discord server ID}
+      DISCORD_REQUEST_CHANNEL_ID: ${DISCORD_REQUEST_CHANNEL_ID:?Set request channel ID}
+      DISCORD_ADMIN_USER_IDS: ${DISCORD_ADMIN_USER_IDS:?Set authorized Discord user IDs}
+      SEERR_URL: ${SEERR_URL:-http://seerr:5055}
+      SEERR_API_KEY: ${SEERR_API_KEY:?Set Seerr API key in Komodo}
+      SEERR_PUBLIC_URL: ${SEERR_PUBLIC_URL:-}
+      POLL_INTERVAL: ${POLL_INTERVAL:-30}
+      PUCK_ENABLE_ACTIONS: ${PUCK_ENABLE_ACTIONS:-false}
+    volumes:
+      - type: bind
+        source: /mnt/user/appdata/puck
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      - media_net
+    labels:
+      - traefik.enable=false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+networks:
+  media_net:
+    external: true
