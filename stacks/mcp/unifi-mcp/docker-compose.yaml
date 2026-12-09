@@ -9,18 +9,19 @@ services:
       TZ: ${TZ:-America/New_York}
       UNIFI_API_KEY: ${UNIFI_API_KEY:?Set UNIFI_API_KEY in Komodo}
       UNIFI_API_TYPE: local
-      UNIFI_LOCAL_HOST: ${UNIFI_LOCAL_HOST:-10.69.1.1}
+      UNIFI_LOCAL_HOST: ${UNIFI_LOCAL_HOST:-10.69.1.2}
       UNIFI_LOCAL_PORT: ${UNIFI_LOCAL_PORT:-443}
       UNIFI_LOCAL_VERIFY_SSL: "true"
       UNIFI_LOCAL_CA_FILE: /certs/unifi-console.pem
       UNIFI_LOCAL_TLS_SERVER_NAME: ${UNIFI_LOCAL_TLS_SERVER_NAME:-unifi.local}
-      UNIFI_PROFILE: network
-      UNIFI_READ_ONLY: "true"
+      UNIFI_PROFILE: "${UNIFI_PROFILE:-network}"
+      UNIFI_READ_ONLY: "${UNIFI_READ_ONLY:-true}"
+      UNIFI_DRY_RUN: "${UNIFI_DRY_RUN:-true}"
       UNIFI_SITE_MANAGER_ENABLED: "false"
       MCP_SERVER_TRANSPORT: streamable_http
       MCP_SERVER_HOST: 0.0.0.0
       MCP_SERVER_PORT: "3000"
-      MCP_AUTH_TOKEN: viewer:${UNIFI_MCP_TOKEN:?Set UNIFI_MCP_TOKEN in Komodo}
+      MCP_AUTH_TOKEN: ${UNIFI_MCP_ROLE:-viewer}:${UNIFI_MCP_TOKEN:?Set UNIFI_MCP_TOKEN in Komodo}
     volumes:
       - ${UNIFI_MCP_DATA_DIR:-/mnt/user/appdata/unifi-mcp}/unifi-console.pem:/certs/unifi-console.pem:ro
     networks:
