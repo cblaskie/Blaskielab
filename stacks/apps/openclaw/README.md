@@ -1,0 +1,78 @@
+# OpenClaw
+
+Private AI gateway on Vault. The official image uses UID/GID 1000. The stack uses its own Compose bridge network and publishes only the loopback gateway port. No shared infrastructure network, Docker socket, privileged access, public Traefik route or host-wide storage mounts are configured.
+
+## 1. Prepare Vault
+
+Run as root on Unraid:
+
+```sh
+mkdir -p /mnt/user/appdata/openclaw/{config,workspace,secrets}
+chown 1000:1000 /mnt/user/appdata/openclaw/{config,workspace,secrets}
+chmod 700 /mnt/user/appdata/openclaw/{config,workspace,secrets}
+openssl rand -hex 32
+```
+
+## 2. Configure the stack in Komodo
+
+- Name: openclaw
+- Repository: Blaskielab
+- Branch: main (after PR merge)
+- Run directory: stacks/apps/openclaw
+- Compose file: docker-compose.yaml
+- Environment: set OPENCLAW_GATEWAY_TOKEN to the generated value in the stack's .env editor. Save the environment. No Komodo secret manager is needed.
+
+Use a private sibling .env for terminal deployments. Do not commit it; .gitignore already excludes it. Never deploy using the example token. Keep the token and any future provider/channel credentials private, including in backups and logs.
+
+## 3. Initial onboarding
+
+Before starting the long-running gateway, use an Unraid terminal in the actual stack checkout directory containing docker-compose.yaml and the populated .env. If Komodo has not materialized the .env yet, use a separate local checkout and create its ignored .env with the same token; do not commit it. Use the same environment for subsequent deployments.
+
+```sh
+docker compose config --quiet
+docker compose pull
+docker compose run --rm --no-deps --entrypoint node openclaw-gateway \
+  dist/index.js onboard --mode local --no-install-daemon --skip-health
+```
+
+Select local gateway, OpenAI/Codex subscription OAuth if supported by your account, token authentication, LAN bind, port 18789, and skip channels and optional skills for now. If prompted for a gateway token, use the same value from .env. Complete the browser-based provider authentication; never paste tokens into GitHub. Account entitlement and model access are determined by the provider.
+
+Before starting the gateway, set the local control UI origins:
+
+```sh
+docker compose run --rm --no-deps --entrypoint node openclaw-gateway \
+  dist/index.js config set --batch-json \
+  '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"},{"path":"gateway.controlUi.allowedOrigins","value":["http://localhost:18789","http://127.0.0.1:18789"]}]'
+```
+
+Deploy through Komodo after onboarding. For a manual-only deployment, use docker compose up -d from the configured directory; do not run a second instance alongside the Komodo stack.
+
+## 4. Access and verify
+
+On your computer, forward localhost:18789 over SSH to Vault's LAN or Tailscale address:
+
+```sh
+ssh -N -L 18789:127.0.0.1:18789 root@10.69.1.100
+```
+
+Open http://localhost:18789 and enter the token privately in Control UI settings. If pairing is required, inspect requests and approve only your own device:
+
+```sh
+docker exec -it openclaw-gateway node dist/index.js devices list
+docker exec -it openclaw-gateway node dist/index.js devices approve REQUEST_ID
+```
+
+On Vault:
+
+```sh
+curl -fsS http://127.0.0.1:18789/healthz
+docker logs --tail 50 openclaw-gateway
+docker exec -it openclaw-gateway node dist/index.js security audit --deep
+```
+
+Do not publish the gateway externally or give it production credentials until access controls and agent tool permissions are reviewed. Container isolation does not enable OpenClaw's optional agent sandbox. The image uses a moving stable tag; review updates before pulling/redeploying and back up appdata securely. Recreate the container after .env changes; a restart alone will not update its environment. OAuth state, configuration and workspace contain sensitive data and must be protected.
+
+## References
+
+- https://docs.openclaw.ai/install/docker
+- https://docs.openclaw.ai/install/docker/compose-operations
