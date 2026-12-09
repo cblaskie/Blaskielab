@@ -1,6 +1,6 @@
 # UniFi MCP
 
-Read-only UniFi Network MCP server for AgentGateway. No published ports or Traefik router.
+UniFi Network MCP server (read-only by default) for AgentGateway. No published ports or Traefik router.
 
 ## Komodo
 
@@ -16,12 +16,27 @@ Before deployment, create the appdata directory and place the verified UniFi con
 
 ```sh
 mkdir -p /mnt/user/appdata/unifi-mcp
-openssl s_client -connect 10.69.1.1:443 -servername unifi.local </dev/null 2>/dev/null | openssl x509 -out /mnt/user/appdata/unifi-mcp/unifi-console.pem
+openssl s_client -connect 10.69.1.2:443 -servername unifi.local </dev/null 2>/dev/null | openssl x509 -out /mnt/user/appdata/unifi-mcp/unifi-console.pem
 openssl x509 -in /mnt/user/appdata/unifi-mcp/unifi-console.pem -noout -subject -ext subjectAltName -fingerprint -sha256
 chmod 644 /mnt/user/appdata/unifi-mcp/unifi-console.pem
 ```
 
 Verify the fingerprint against a trusted source before deployment. Adjust the console host and certificate name if needed.
+
+## Permissions
+
+The default settings preserve read-only access:
+
+```dotenv
+UNIFI_PROFILE=network
+UNIFI_READ_ONLY=true
+UNIFI_DRY_RUN=true
+UNIFI_MCP_ROLE=viewer
+```
+
+For controlled device-management testing, configure the gateway to require the control permission and restrict write tools before changing the role or read-only setting. Verify the installed image supports the selected profile, role, and dry-run behavior. The proposed test settings are `UNIFI_PROFILE=devices`, `UNIFI_READ_ONLY=false`, `UNIFI_DRY_RUN=true`, and `UNIFI_MCP_ROLE=operator`. Keep dry-run enabled until authorization and preview behavior are verified. Do not treat dry-run as an authorization boundary. Prefer a separate control backend to preserve read access for viewers.
+
+Keep UNIFI_MCP_TOKEN as the raw secret; Compose supplies the role prefix. Do not commit credentials.
 
 ## AgentGateway
 

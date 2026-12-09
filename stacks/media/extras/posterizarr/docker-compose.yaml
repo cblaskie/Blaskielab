@@ -1,6 +1,6 @@
 services:
   posterizarr:
-    image: ghcr.io/fscorrupt/posterizarr:latest@sha256:34b7be6e380dbd68811fbd594807883ffe74d440f73dc6259fb95e06b323d9d7
+    image: ghcr.io/fscorrupt/posterizarr:latest@sha256:8c7079103f9eafc07cdc9a0a4a9ce4099b1cd14fabeef34172c0bb4877abb74b
     container_name: posterizarr
     restart: unless-stopped
     user: "99:100"
