@@ -18,7 +18,7 @@ services:
       DISCORD_ENABLE_DMS: "false"
       MCP_HOST: "0.0.0.0"
       MCP_PORT: "8085"
-      MCP_ALLOWED_HOSTS: '["localhost:*","127.0.0.1:*","discord-mcp:8085"]'
+      MCP_ALLOWED_HOSTS: '["localhost:*","127.0.0.1:*","discord-mcp","discord-mcp:8085"]'
       MCP_ALLOWED_ORIGINS: '[]'
     stop_grace_period: 45s
     read_only: true

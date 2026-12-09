@@ -1,0 +1,47 @@
+services:
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
+    container_name: shelfmark
+    restart: unless-stopped
+    environment:
+      PUID: "${SHELFMARK_PUID:-99}"
+      PGID: "${SHELFMARK_PGID:-100}"
+      TZ: "${TIMEZONE:-America/New_York}"
+      UMASK: "0002"
+      FLASK_PORT: "8084"
+      BOOKS_OUTPUT_MODE: folder
+      INGEST_DIR: /data/usenet/complete/books
+      FILE_ORGANIZATION: rename
+      HARDLINK_TORRENTS: "false"
+      DESTINATION_AUDIOBOOK: /data/usenet/complete/audiobooks
+      HARDLINK_TORRENTS_AUDIOBOOK: "false"
+      SESSION_COOKIE_SECURE: "true"
+      CALIBRE_WEB_URL: https://grimmory.theblaskies.com
+      AUDIOBOOK_LIBRARY_URL: https://audiobookshelf.theblaskies.com
+    volumes:
+      - /mnt/user/appdata/shelfmark:/config
+      # Match SABnzbd paths for completed downloads and Grimmory BookDrop.
+      - /mnt/user/data/usenet/complete:/data/usenet/complete
+    networks:
+      - proxy_net
+      - media_net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8084/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy_net"
+      - "traefik.http.routers.shelfmark.rule=Host(`shelfmark.theblaskies.com`)"
+      - "traefik.http.routers.shelfmark.entrypoints=websecure"
+      - "traefik.http.routers.shelfmark.tls=true"
+      - "traefik.http.routers.shelfmark.tls.certresolver=cloudflare"
+      - "traefik.http.services.shelfmark.loadbalancer.server.port=8084"
+
+networks:
+  proxy_net:
+    external: true
+  media_net:
+    external: true

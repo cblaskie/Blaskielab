@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   web:
-    image: ghcr.io/hoarder-app/hoarder:latest@sha256:6e58251a4bd8aebb654ddfd598836a2a726ba00c2d1574c7264ebf6a24eb3f31
+    image: ghcr.io/hoarder-app/hoarder:latest@sha256:aff1e18e9046d43ace48c13f7b33a86c42cabec298e623ed1e34dbf12ccbb274
     container_name: karakeep-web
     restart: unless-stopped
     volumes:
@@ -47,7 +47,7 @@ services:
       - proxy_net
 
   meilisearch:
-    image: getmeili/meilisearch:v1.56.2@sha256:9600db22be3fcbf3d506176d3a73dd70a65c5719d9aa1d2837355b75afb8f4fb
+    image: getmeili/meilisearch:v1.59.0@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
     container_name: karakeep-search
     restart: unless-stopped
     environment:
