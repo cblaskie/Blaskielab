@@ -1,6 +1,6 @@
 services:
   omnibus:
-    image: ghcr.io/hankscafe/omnibus:latest@sha256:42f09abe415cd3e474746a4d6e2c0fde0f5bdc1fd28815461a452196dec8bb92
+    image: ghcr.io/hankscafe/omnibus:latest@sha256:e737e4f55b319e5b3a8fd9472edd11076b4f5f7aed7134badd11d93a00b77ffe
     container_name: omnibus
     restart: unless-stopped
     depends_on:
@@ -35,7 +35,7 @@ services:
       - "traefik.http.services.omnibus.loadbalancer.server.port=3000"
 
   omnibus-engine:
-    image: ghcr.io/hankscafe/omnibus-engine:latest@sha256:c1a4d475c81bccaaca5114651a2c0841b8125581c99c44835615b9ee053979c9
+    image: ghcr.io/hankscafe/omnibus-engine:latest@sha256:67160777aebde1619348c1196c28939f1b0c6a5e5ad3e8ac78162e161ec9b214
     container_name: omnibus-engine
     restart: unless-stopped
     depends_on:
@@ -58,7 +58,7 @@ services:
       - proxy_net
 
   omnibus-redis:
-    image: redis:alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    image: redis:alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
     container_name: omnibus-redis
     restart: unless-stopped
     volumes:

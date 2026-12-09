@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   apprise:
-    image: lscr.io/linuxserver/apprise-api:latest@sha256:b732c62450bfc805cbf0ad68f46137c144d8936bbd661857feb8879b3edcce7b
+    image: lscr.io/linuxserver/apprise-api:latest@sha256:fbc9c4aca70317881f93d0424b833ba1a65fba9fdcdc38e7c7934efc15707632
     container_name: apprise_api
     restart: unless-stopped
     volumes:
