@@ -20,8 +20,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "26"
-      # v44 strict mode rejects migration notices even when the config is valid.
-      # Keep the existing boolean dashboard setting until the deployed runner is upgraded.
-      # Non-strict mode still rejects invalid configuration.
+      # Match the Renovate major used by renovatebot/github-action v48.
+      # Strict validation rejects invalid settings and pending syntax migrations.
       - name: Validate Renovate configuration
-        run: npx --yes --package renovate@44 -- renovate-config-validator
+        run: npx --yes --package renovate@45 -- renovate-config-validator --strict
