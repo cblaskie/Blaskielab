@@ -6,6 +6,6 @@ Run `bash scripts/validate-compose.sh` from any directory using its path. It use
 
 Service env_file resolution is intentionally disabled so CI never requires Unraid files (including Komodo's absolute .env path). Check actual private runtime values and referenced files in Komodo before deployment. Example files are not production configurations.
 
-Renovate: v44 strict validation reported a migration from boolean dependencyDashboard to an object; the deployed validator previously rejected that object. The workflow retains configuration validation but permits migration notices until the deployed version and schema can be aligned. No Renovate scheduling, grouping, approval or automerge policy changed.
+Renovate: the config validator and self-hosted GitHub Action use Renovate 45. Strict validation checks for invalid syntax and outstanding config migrations. Keep the validator major aligned with the runner when updating it. The Dependency Dashboard uses the object-form `dependencyDashboard.enabled`. Non-major infrastructure, identity and persistent data updates have individual dependency PRs rather than a single shared group, still requiring manual dashboard approval and manual merge. Major upgrades remain separately approval-gated. Routine and noncritical digest grouping, schedules and rate limits are unchanged.
 
 Existing obsolete Compose version fields were left unchanged to avoid editing production models. Full runtime or secret-history audits are outside this change.
