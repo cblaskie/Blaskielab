@@ -55,7 +55,7 @@
       "automerge": false
     },
     {
-      "description": "Require dashboard approval for updates to infrastructure, identity, and persistent data stacks",
+      "description": "Require individual dashboard approval for infrastructure, identity, and persistent data dependency updates",
       "matchFileNames": [
         "stacks/infra/**",
         "stacks/identity/**",
@@ -68,8 +68,8 @@
         "pin",
         "pinDigest"
       ],
-      "groupName": "Homelab Critical Infrastructure",
-      "groupSlug": "homelab-critical-infrastructure",
+      "groupName": null,
+      "groupSlug": null,
       "dependencyDashboardCategory": "Critical Infrastructure",
       "dependencyDashboardApproval": true,
       "automerge": false
