@@ -7,7 +7,7 @@ Independent book request service with folder delivery to Grimmory BookDrop.
 - Compose file: stacks/media/service/shelfmark/docker-compose.yaml
 - Copy .env.example into the stack's environment. Use SHELFMARK_PUID=99 and SHELFMARK_PGID=100 to avoid generic Komodo UID/GID overrides. Force recreate after changing these settings.
 - Uses existing proxy_net and media_net.
-- Image: v1.8.0; Renovate can manage future updates and digest pinning.
+- Image: `dev` temporarily, for per-user Hardcover synchronization. Return to a versioned stable release with digest pinning once the feature ships.
 
 ## Storage
 | Unraid host path | Shelfmark container | Purpose |
@@ -44,3 +44,13 @@ Stop Shelfmark before correcting ownership of its appdata and the affected books
 After redeploying, verify the effective ebook and audiobook destinations in Settings and replace legacy /books and /audiobooks paths if retained. Remove obsolete remote path mappings for these directories. Select the existing books and audiobooks categories. Because the completed books folder is also Grimmory BookDrop, do not import files in Grimmory until Shelfmark has finished processing them; avoid concurrent automated moves. Verify that same-folder post-processing works with a test download before enabling unattended imports. Check existing failed jobs before retrying; Grimmory may already have imported their files.
 
 Upstream: https://github.com/calibrain/shelfmark/tree/v1.8.0
+
+## Per-user Hardcover sync (development channel)
+
+Before deploying, stop Shelfmark and back up `/mnt/user/appdata/shelfmark` in full to a protected location outside that directory. The development image can migrate the database; restoring the previous image alone may not be sufficient to roll back. Restart the old container if the backup fails.
+
+After deploying, verify the container is healthy, authentication works, and the existing download integrations and destinations are intact. Enable scheduled sync under Settings > Hardcover Sync. Each user can enter their own token under My Account > Hardcover Account. Review request permissions, automatic downloads, and the app-level token (which may fall back to the metadata provider token) before using Sync (all). Never commit API tokens. Use authorized download sources only.
+
+Upstream feature: https://github.com/calibrain/shelfmark/pull/1592
+
+Rollback: restore the pre-upgrade appdata backup with Shelfmark stopped, revert the Compose image change to its original pinned stable image, and redeploy. Preserve any post-upgrade data separately before restoring the backup.
