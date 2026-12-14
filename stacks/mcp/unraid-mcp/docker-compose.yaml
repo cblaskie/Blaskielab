@@ -1,0 +1,33 @@
+name: unraid-mcp
+
+services:
+  unraid-mcp:
+    image: lemanjo/unraid-mcp:1.1.1
+    container_name: unraid-mcp
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-America/New_York}
+      UNRAID_URL: ${UNRAID_URL:?Set the certificate-matching Unraid HTTPS URL in Komodo}
+      UNRAID_API_KEY: ${UNRAID_API_KEY:?Set UNRAID_API_KEY in Komodo}
+      UNRAID_CA_CERT: ${UNRAID_CA_CERT:-}
+      UNRAID_TLS_SKIP_VERIFY: "false"
+      UNRAID_ALLOW_MUTATIONS: "false"
+      UNRAID_ALLOW_DESTRUCTIVE_MUTATIONS: "false"
+      MCP_ALLOW_FILE_WRITES: "false"
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "3000"
+      MCP_ALLOWED_HOSTS: unraid-mcp
+      MCP_AUTH_TOKEN: ${UNRAID_MCP_TOKEN:?Set UNRAID_MCP_TOKEN in Komodo}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=false"
+
+networks:
+  proxy_net:
+    external: true
