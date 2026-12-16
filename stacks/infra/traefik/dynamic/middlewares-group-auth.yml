@@ -1,0 +1,106 @@
+# Group-based policies for the two existing ForwardAuth v4 portals.
+# Keep the legacy pocketid-auth middleware unchanged during migration.
+http:
+  middlewares:
+    auth-admin-forward:
+      forwardAuth:
+        address: "http://traefik-forward-auth:4181/portals/admin"
+        trustForwardHeader: false
+        authResponseHeaders:
+          - "X-Forwarded-User"
+
+    auth-main-forward:
+      forwardAuth:
+        address: "http://traefik-forward-auth:4181/portals/main"
+        trustForwardHeader: false
+        authResponseHeaders:
+          - "X-Forwarded-User"
+
+    # Authorization conditions must be overwritten BEFORE sending the request
+    # to ForwardAuth. Never trust a condition supplied by the browser.
+    # Remove the condition from requests forwarded to application backends.
+    auth-clear-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: ""
+
+    auth-admin-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("infrastructure_admins")'
+
+    auth-admin:
+      chain:
+        middlewares:
+          - auth-admin-condition
+          - auth-admin-forward
+          - auth-clear-condition
+
+    auth-household-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("household")'
+
+    auth-household:
+      chain:
+        middlewares:
+          - auth-household-condition
+          - auth-main-forward
+          - auth-clear-condition
+
+    auth-family-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("family")'
+
+    auth-family:
+      chain:
+        middlewares:
+          - auth-family-condition
+          - auth-main-forward
+          - auth-clear-condition
+
+    auth-media-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("media")'
+
+    auth-media:
+      chain:
+        middlewares:
+          - auth-media-condition
+          - auth-main-forward
+          - auth-clear-condition
+
+    auth-library-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("library")'
+
+    auth-library:
+      chain:
+        middlewares:
+          - auth-library-condition
+          - auth-main-forward
+          - auth-clear-condition
+
+    auth-users-condition:
+      headers:
+        customRequestHeaders:
+          X-Forward-Auth-If: 'Group("users")'
+
+    auth-users:
+      chain:
+        middlewares:
+          - auth-users-condition
+          - auth-main-forward
+          - auth-clear-condition
+
+    # Test router only: Whoami reflects request headers in the response.
+    # This MUST run after the authentication gate, never before it.
+    whoami-strip-credentials:
+      headers:
+        customRequestHeaders:
+          Cookie: ""
+          Authorization: ""
+          Proxy-Authorization: ""
