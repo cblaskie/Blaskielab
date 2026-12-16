@@ -28,15 +28,15 @@ services:
       - .env
 
     command:
-      - --configFile=/etc/traefik/traefik.yml
+      - --configFile=/etc/traefik/config/traefik.yml
 
     ports:
       - "80:80"
       - "443:443"
 
     volumes:
-      # Static config
-      - /mnt/user/appdata/komodo/repos/Blaskielab/stacks/infra/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      # Static config directory (Git-managed)
+      - /mnt/user/appdata/komodo/repos/Blaskielab/stacks/infra/traefik/config:/etc/traefik/config:ro
 
       # Dynamic config (Git-managed)
       - /mnt/user/appdata/komodo/repos/Blaskielab/stacks/infra/traefik/dynamic:/etc/traefik/dynamic:ro

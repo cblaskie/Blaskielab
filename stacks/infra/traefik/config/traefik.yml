@@ -1,0 +1,48 @@
+log:
+  level: DEBUG
+
+api:
+  dashboard: true
+  insecure: false
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+
+  websecure:
+    address: ":443"
+    # Cloudflare Tunnel terminates at the pinned cloudflared connector.
+    # Do not trust forwarded headers from the entire Docker subnet or LAN.
+    forwardedHeaders:
+      insecure: false
+      trustedIPs:
+        - "172.31.0.35/32"
+
+providers:
+  docker:
+    endpoint: tcp://docker-socket-proxy:2375
+    exposedByDefault: false
+    network: proxy_net
+
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+certificatesResolvers:
+  cloudflare:
+    acme:
+      email: cblaskie@gmail.com
+      storage: /etc/traefik/acme/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"
+
+serversTransport:
+  insecureSkipVerify: true
