@@ -5,7 +5,9 @@ services:
     restart: unless-stopped
     command: tunnel run --token ${CLOUDFLARED_TUNNEL_TOKEN}
     networks:
-      - proxy_net
+      # Pin the verified tunnel connector address used by Traefik's trust list.
+      proxy_net:
+        ipv4_address: 172.31.0.35
 
 networks:
   proxy_net:

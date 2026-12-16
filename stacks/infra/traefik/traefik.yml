@@ -16,12 +16,12 @@ entryPoints:
 
   websecure:
     address: ":443"
-    # Added configuration block to handle cross-VLAN proxies
+    # Cloudflare Tunnel terminates at the pinned cloudflared connector.
+    # Do not trust forwarded headers from the entire Docker subnet or LAN.
     forwardedHeaders:
+      insecure: false
       trustedIPs:
-        - "127.0.0.1/32"
-        - "192.168.0.0/16"  # Trusts your main LAN and your new IoT VLAN ranges
-        - "172.16.0.0/12"   # Trusts internal Docker bridge networks
+        - "172.31.0.35/32"
 
 providers:
   docker:
