@@ -1,0 +1,56 @@
+services:
+  ollama-embeddings:
+    image: ollama/ollama:latest@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+    container_name: ollama-embeddings
+    restart: unless-stopped
+    runtime: runc
+    cpus: 2.0
+    mem_limit: 2g
+    environment:
+      TZ: America/New_York
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_NO_CLOUD: "1"
+      NVIDIA_VISIBLE_DEVICES: void
+      CUDA_VISIBLE_DEVICES: "-1"
+    volumes:
+      - /mnt/user/appdata/ollama-embeddings:/root/.ollama
+    networks:
+      - default
+      - openclaw_ai
+    labels:
+      traefik.enable: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "OLLAMA_HOST=127.0.0.1:11434 ollama list >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  ollama-embeddings-init:
+    image: ollama/ollama:latest@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+    container_name: ollama-embeddings-init
+    restart: "no"
+    runtime: runc
+    cpus: 0.5
+    mem_limit: 256m
+    environment:
+      OLLAMA_HOST: http://ollama-embeddings:11434
+      NVIDIA_VISIBLE_DEVICES: void
+    depends_on:
+      ollama-embeddings:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["ollama show nomic-embed-text >/dev/null 2>&1 || ollama pull nomic-embed-text"]
+    networks:
+      - openclaw_ai
+    labels:
+      traefik.enable: "false"
+
+networks:
+  default: {}
+  openclaw_ai:
+    name: openclaw_ai_net
+    internal: true
