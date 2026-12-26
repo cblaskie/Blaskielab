@@ -2,9 +2,11 @@
 
 The static configuration is now mounted as a directory from the Komodo repository checkout, so a normal Git file replacement does not leave the container bound to the old file. Traefik still loads static configuration at process startup. Dynamic configuration and ACME storage keep their existing mounts.
 
-This staged migration intentionally retains the identical legacy `stacks/infra/traefik/traefik.yml` file to keep the existing running container's mount and rollback intact. The new canonical static configuration is `stacks/infra/traefik/config/traefik.yml`. Do not edit the legacy copy; remove it in a separate cleanup PR after successful deployment.
+The initial migration retained the legacy file during deployment. After verifying the running container uses the directory mount, the unchanged legacy snapshot is archived at `stacks/infra/traefik/archive/traefik.pre-directory-migration.yml`. It is not mounted or loaded by Traefik. The sole active static configuration is `stacks/infra/traefik/config/traefik.yml`; edit only that file for future changes. The archive is historical and may diverge from the active configuration.
 
-## Deployment
+## Initial deployment (completed)
+
+The following steps describe the original migration. The comparison below used the legacy file before archival; it is preserved here for historical context.
 
 1. Review CI before merging. Deploy only with independent local Unraid or Tailscale access, and ensure Komodo does not automatically deploy before you are ready.
 2. Pull the reviewed repository and verify that the old and new files match before recreating Traefik:
@@ -23,8 +25,10 @@ docker inspect traefik --format '{{json .Config.Cmd}}'
 docker exec traefik cat /etc/traefik/config/traefik.yml | grep -A4 forwardedHeaders:
 ```
 
-5. Test HTTPS routes, administrator Whoami/ForwardAuth, Pocket ID, local access, and MCP. Confirm the existing ACME and dynamic mounts remain unchanged. Only then remove the old static file in a follow-up PR.
+5. Test HTTPS routes, administrator Whoami/ForwardAuth, Pocket ID, local access, and MCP. Confirm the existing ACME and dynamic mounts remain unchanged. After these checks, the legacy file was moved to the archive.
 
 ## Rollback
 
-Use independent local access. Revert the Compose change to its previous static file mount and configFile argument, pull the reverted Compose model in Komodo, and recreate Traefik. The legacy file remains available during this stage. Do not change or remove the ACME storage, runtime secrets, dynamic configuration, or proxy network.
+Use independent local access. To roll back the directory migration, restore the legacy configuration to `stacks/infra/traefik/traefik.yml` from the archived snapshot (or the appropriate prior Git revision) and revert the Compose mount and configFile argument together. Review any subsequent active configuration changes before choosing the rollback contents; do not blindly overwrite them with a historical snapshot. Pull the reviewed rollback in Komodo and recreate Traefik. Do not change or remove the ACME storage, runtime secrets, dynamic configuration, or proxy network.
+
+Archiving the legacy file alone does not change the running container or require a Traefik restart.
