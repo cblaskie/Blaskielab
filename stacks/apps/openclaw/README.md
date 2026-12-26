@@ -1,6 +1,6 @@
 # OpenClaw
 
-Private AI gateway on Vault. The official image uses UID/GID 1000. The stack uses its own Compose bridge network and publishes only the loopback gateway port. No shared infrastructure network, Docker socket, privileged access, public Traefik route or host-wide storage mounts are configured.
+Private AI gateway on Vault. The official image uses UID/GID 1000. The stack uses its own Compose bridge network plus a dedicated internal AI network shared with the separate Ollama embeddings stack, and publishes only the loopback gateway port. No shared infrastructure network, Docker socket, privileged access, public Traefik route or host-wide storage mounts are configured.
 
 ## 1. Prepare Vault
 
@@ -27,6 +27,8 @@ openssl rand -hex 32
 Use a private sibling .env for terminal deployments. Do not commit it; .gitignore already excludes it. Never deploy using the example token. Keep the token and any future provider/channel credentials private, including in backups and logs.
 
 ## 3. Initial onboarding
+
+Deploy the separate Ollama embeddings stack first (see below), which provides the required shared network.
 
 Before starting the long-running gateway, use an Unraid terminal in the actual stack checkout directory containing docker-compose.yaml and the populated .env. If Komodo has not materialized the .env yet, use a separate local checkout and create its ignored .env with the same token; do not commit it. Use the same environment for subsequent deployments.
 
@@ -77,6 +79,20 @@ Do not publish the gateway externally or give it production credentials until ac
 ## Recovering from SHFS sidecar publication errors
 
 If onboarding fails with `sidecar publication identity changed`, stop the gateway, verify all three existing directories reside on the native filesystem, update the stack's .env, and pull the updated repository. Retry onboarding using the new mounts. Recreate the existing gateway with Komodo Deploy (not Restart) after onboarding and origin configuration; a stopped existing container retains its old mounts until recreated. Do not delete partial configuration or disable filesystem checks. Verify the effective mounts with `docker inspect openclaw-gateway --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}'`. The error may have another cause if it persists on XFS.
+
+## Local embeddings (optional memory provider)
+
+Before running the updated Compose model (including one-off onboarding), deploy the separate [Ollama embeddings stack](../ollama-embeddings/README.md) in Komodo. It creates the required external network openclaw_ai_net; the gateway keeps its own default bridge for OAuth and model access. The embedding stack can be installed while OpenClaw is stopped. Check its init container exited successfully. If onboarding offers Ollama embeddings, choose model nomic-embed-text, base URL http://ollama-embeddings:11434 and nonsecret API key marker ollama-local if requested. Otherwise skip embeddings and configure them after onboarding.
+
+For current OpenClaw versions with the memory.search configuration schema, after onboarding and gateway deployment use:
+
+```sh
+docker exec -it openclaw-gateway node dist/index.js config set --batch-json \
+  '[{"path":"memory.search.provider","value":"ollama"},{"path":"memory.search.model","value":"nomic-embed-text"},{"path":"memory.search.remote.baseUrl","value":"http://ollama-embeddings:11434"},{"path":"memory.search.remote.apiKey","value":"ollama-local"}]'
+docker exec -it openclaw-gateway node dist/index.js config validate
+```
+
+Verify with the installed CLI help/config schema if the version uses different keys. Do not overwrite primary model authentication or reset existing configuration. If needed, restart the gateway after validation. Verify memory retrieval before enabling other production integrations.
 
 ## References
 
