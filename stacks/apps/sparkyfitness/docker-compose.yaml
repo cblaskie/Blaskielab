@@ -8,7 +8,11 @@ services:
       POSTGRES_USER: sparky
       POSTGRES_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD:?Set database password in Komodo}
     volumes:
-      - /mnt/cache/appdata/sparkyfitness/postgresql:/var/lib/postgresql
+      - type: bind
+        source: /mnt/cache/databases/sparkyfitness
+        target: /var/lib/postgresql
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sparky -d sparkyfitness_db"]
       interval: 10s
