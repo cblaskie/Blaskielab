@@ -1,6 +1,7 @@
 services:
   shelfmark:
-    image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
+    # Temporary development channel for per-user Hardcover sync; return to stable when released.
+    image: ghcr.io/calibrain/shelfmark:dev
     container_name: shelfmark
     restart: unless-stopped
     environment:
