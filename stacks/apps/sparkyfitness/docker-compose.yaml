@@ -1,0 +1,76 @@
+services:
+  sparkyfitness-db:
+    image: postgres:18-alpine
+    container_name: sparkyfitness-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sparkyfitness_db
+      POSTGRES_USER: sparky
+      POSTGRES_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD:?Set database password in Komodo}
+    volumes:
+      - /mnt/cache/appdata/sparkyfitness/postgresql:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sparky -d sparkyfitness_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [database]
+
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:latest
+    container_name: sparkyfitness-server
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      sparkyfitness-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      TZ: America/New_York
+      SPARKY_FITNESS_DB_HOST: sparkyfitness-db
+      SPARKY_FITNESS_DB_PORT: "5432"
+      SPARKY_FITNESS_DB_NAME: sparkyfitness_db
+      SPARKY_FITNESS_DB_USER: sparky
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD:?Set database password in Komodo}
+      SPARKY_FITNESS_APP_DB_USER: sparky_app
+      SPARKY_FITNESS_SERVER_PORT: "3010"
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.theblaskies.com
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_FITNESS_API_ENCRYPTION_KEY:?Set 64 hex characters in Komodo}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set auth secret in Komodo}
+      SPARKY_FITNESS_DISABLE_SIGNUP: "${SPARKY_FITNESS_DISABLE_SIGNUP:-true}"
+      SPARKY_FITNESS_LOG_LEVEL: ERROR
+    volumes:
+      - /mnt/user/appdata/sparkyfitness/backup:/app/SparkyFitnessServer/backup
+      - /mnt/user/appdata/sparkyfitness/uploads:/app/SparkyFitnessServer/uploads
+    networks: [database, api]
+
+  sparkyfitness-frontend:
+    image: codewithcj/sparkyfitness:latest
+    container_name: sparkyfitness-frontend
+    restart: unless-stopped
+    depends_on: [sparkyfitness-server]
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.theblaskies.com
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: "3010"
+      NGINX_LISTEN_PORT: "80"
+      NGINX_RATE_LIMIT: 5r/s
+    networks: [api, proxy_net]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy_net
+      traefik.http.routers.sparkyfitness.rule: "Host(`fitness.theblaskies.com`)"
+      traefik.http.routers.sparkyfitness.entrypoints: websecure
+      traefik.http.routers.sparkyfitness.tls: "true"
+      traefik.http.routers.sparkyfitness.tls.certresolver: cloudflare
+      traefik.http.routers.sparkyfitness.middlewares: sparkyfitness-local@docker
+      traefik.http.middlewares.sparkyfitness-local.ipallowlist.sourcerange: "${FITNESS_ALLOWED_CIDRS:?Set trusted client CIDR in Komodo}"
+      traefik.http.services.sparkyfitness.loadbalancer.server.port: "80"
+
+networks:
+  database:
+    internal: true
+  api:
+  proxy_net:
+    external: true
