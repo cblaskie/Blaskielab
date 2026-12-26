@@ -2,17 +2,24 @@
 
 Use Komodo stack `sparkyfitness` with the Blaskielab repository, run directory `stacks/apps/sparkyfitness`, and `docker-compose.yaml`. Pull the branch that contains this stack. Use main after merge.
 
+## Existing installations
+
+Stop the stack before changing the mount. Keep the existing Komodo secrets and preserve the original data on every disk. The new bind mount does not migrate any files. An empty target will initialize a new database. If data matters, restore a verified backup first. Do not merge fragments of a live cluster or copy individual control files. For PostgreSQL 18 the restored cluster should have its PG_VERSION under /mnt/cache/databases/sparkyfitness/18/docker. Compose requires an existing host directory to guard against accidental initialization.
+
 ## First deployment
 
-1. Verify that /mnt/cache is mounted and appdata keeps the PostgreSQL directory on cache. Exclude live database files from Mover. Check that proxy_net exists. Configure local DNS so fitness.theblaskies.com resolves directly to Traefik on the LAN. The allowlist uses the connecting IP and intentionally excludes Cloudflare Tunnel.
+1. Verify that /mnt/cache is mounted and the databases share uses cache only with no secondary storage. Check that proxy_net exists. Configure local DNS so fitness.theblaskies.com resolves directly to Traefik on the LAN. The allowlist uses the connecting IP and intentionally excludes Cloudflare Tunnel.
 2. Run this once in a private Vault terminal. Save the output in the Komodo stack environment and back up the secrets securely. Replace the example IP with the LAN IPv4 address of the device you will register from. Keep /32. Never commit the output.
 
 ```bash
 (
   set -eu
   mountpoint -q /mnt/cache || { echo 'Cache is not mounted' >&2; exit 1; }
+  test -d /mnt/cache/databases
+  test ! -e /mnt/user/databases/sparkyfitness || { echo 'Existing target. Check data before deployment.' >&2; exit 1; }
   docker network inspect proxy_net >/dev/null
   test ! -e /mnt/user/appdata/sparkyfitness/postgresql || { echo 'Existing database path. Reuse the original secrets.' >&2; exit 1; }
+  mkdir -m 700 /mnt/cache/databases/sparkyfitness
   printf 'SPARKY_FITNESS_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
   printf 'SPARKY_FITNESS_API_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"
   printf 'BETTER_AUTH_SECRET=%s\n' "$(openssl rand -base64 32)"
