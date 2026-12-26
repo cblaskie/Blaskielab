@@ -24,12 +24,8 @@ services:
       - proxy_net
 
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.ollama.rule=Host(`ollama.theblaskies.com`)
-      - traefik.http.routers.ollama.entrypoints=websecure
-      - traefik.http.routers.ollama.tls=true
-      - traefik.http.routers.ollama.tls.certresolver=cloudflare
-      - traefik.http.services.ollama.loadbalancer.server.port=11434
+      # Local Ollama API is unauthenticated; clients use the Docker network.
+      - traefik.enable=false
 
 
   open-webui:
