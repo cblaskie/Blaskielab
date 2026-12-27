@@ -1,33 +1,23 @@
 # SparkyFitness on Vault
 
-Use Komodo stack `sparkyfitness` with the Blaskielab repository, run directory `stacks/apps/sparkyfitness`, and `docker-compose.yaml`. Pull the branch that contains this stack. Use main after merge.
+Komodo runs `stacks/apps/sparkyfitness/docker-compose.yaml`. Traefik serves https://fitness.theblaskies.com through the existing tunnel and LAN. The sign-in page is public. SparkyFitness handles authentication directly, including mobile SSO and API traffic.
 
-## Existing installations
+## Switch the existing installation
+
+1. Keep the current restricted deployment running. Preserve its database password, encryption key and Better Auth secret. Back up the database before the switch.
+2. In Pocket ID create a dedicated confidential OIDC client named SparkyFitness. Restrict the client to the intended admin's group initially. Permit only this exact callback URL.
+
+   `https://fitness.theblaskies.com/api/auth/sso/callback/pocket-id`
+
+3. Ensure there is a local account with the same email as the verified Pocket ID account. On an empty installation with the old IP restriction still active, signup enabled and SMTP off, run `bash bootstrap-admin.sh` from this directory on Vault **before** redeploying. The script uses the local application signup endpoint, discards a random password and checks the account count. It refuses an existing user table with any accounts. If an account already exists, verify ownership and its email before proceeding. Do not enable public signup on the unrestricted route.
+4. In the Komodo stack environment, remove FITNESS_ALLOWED_CIDRS and SPARKY_FITNESS_DISABLE_SIGNUP. Set SPARKY_FITNESS_ADMIN_EMAIL to the exact account email, plus SPARKY_FITNESS_OIDC_CLIENT_ID and SPARKY_FITNESS_OIDC_CLIENT_SECRET from Pocket ID. Keep secrets out of Git. The specified existing user receives admin privileges at startup. Only provisioned users can sign in.
+5. Stop the old stack before starting the updated stack to prevent the new public route reaching the old signup-enabled backend. Pull the reviewed revision, deploy and check all three health states. Verify the Pocket ID button in a private window, admin access after login and no public signup. Test mobile SSO using the same server URL. For additional users, provision accounts through the app's invite flow and authorize them in Pocket ID.
+6. If authentication fails, stop the stack and check the issuer, exact callback, credentials and email match. Restore the previous revision only with its IP restriction configured and signup disabled. Never reset a database or regenerate secrets to fix login.
+
+## Storage and fresh installs
 
 Stop the stack before changing the mount. Keep the existing Komodo secrets and preserve the original data on every disk. The new bind mount does not migrate any files. An empty target will initialize a new database. If data matters, restore a verified backup first. Do not merge fragments of a live cluster or copy individual control files. For PostgreSQL 18 the restored cluster should have its PG_VERSION under /mnt/cache/databases/sparkyfitness/18/docker. Compose requires an existing host directory to guard against accidental initialization.
 
-## First deployment
+For a completely new installation, prepare the cache-only databases share, proxy_net and an empty /mnt/cache/databases/sparkyfitness directory. Generate unique secrets for the database password and API encryption key with separate runs of `openssl rand -hex 32` and for Better Auth with `openssl rand -base64 32`. Provision the first account on an isolated signup-enabled instance before enabling the public route. Back up database dumps, uploads and secrets off Vault.
 
-1. Verify that /mnt/cache is mounted and the databases share uses cache only with no secondary storage. Check that proxy_net exists. Configure local DNS so fitness.theblaskies.com resolves directly to Traefik on the LAN. The allowlist uses the connecting IP and intentionally excludes Cloudflare Tunnel.
-2. Run this once in a private Vault terminal. Save the output in the Komodo stack environment and back up the secrets securely. Replace the example IP with the LAN IPv4 address of the device you will register from. Keep /32. Never commit the output.
-
-```bash
-(
-  set -eu
-  mountpoint -q /mnt/cache || { echo 'Cache is not mounted' >&2; exit 1; }
-  test -d /mnt/cache/databases
-  test ! -e /mnt/user/databases/sparkyfitness || { echo 'Existing target. Check data before deployment.' >&2; exit 1; }
-  docker network inspect proxy_net >/dev/null
-  test ! -e /mnt/user/appdata/sparkyfitness/postgresql || { echo 'Existing database path. Reuse the original secrets.' >&2; exit 1; }
-  mkdir -m 700 /mnt/cache/databases/sparkyfitness
-  printf 'SPARKY_FITNESS_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
-  printf 'SPARKY_FITNESS_API_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"
-  printf 'BETTER_AUTH_SECRET=%s\n' "$(openssl rand -base64 32)"
-  printf 'FITNESS_ALLOWED_CIDRS=192.0.2.11/32\nSPARKY_FITNESS_DISABLE_SIGNUP=false\n'
-)
-```
-
-3. Deploy and open https://fitness.theblaskies.com from that device. Register the first account and check admin access. Immediately change SPARKY_FITNESS_DISABLE_SIGNUP to true and redeploy. Verify signup is disabled in a private window before adding any other trusted client CIDRs, separated by commas. A 403 usually means the source IP differs from the allowlist. Check local DNS and routing before changing it. Other containers on proxy_net can reach the frontend directly, so keep that network trusted.
-4. Confirm the database is healthy and test an upload and an application backup. Store copies of database dumps and uploads off Vault with the encryption key backed up separately. Do not copy running PostgreSQL files as a backup. Pull both application images together and back up before upgrades. To roll back a failed initial launch, stop this stack and preserve its data and secrets.
-
-[Upstream deployment instructions](https://github.com/CodeWithCJ/SparkyFitness/blob/main/docs/src/install/docker-compose.md)
+[Upstream authentication settings](https://codewithcj.github.io/SparkyFitness/install/environment-variables)

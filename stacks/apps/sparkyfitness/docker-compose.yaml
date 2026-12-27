@@ -42,7 +42,22 @@ services:
       SPARKY_FITNESS_FRONTEND_URL: https://fitness.theblaskies.com
       SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_FITNESS_API_ENCRYPTION_KEY:?Set 64 hex characters in Komodo}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set auth secret in Komodo}
-      SPARKY_FITNESS_DISABLE_SIGNUP: "${SPARKY_FITNESS_DISABLE_SIGNUP:-true}"
+      # Do not inherit the previous bootstrap setting from Komodo.
+      SPARKY_FITNESS_DISABLE_SIGNUP: "true"
+      SPARKY_FITNESS_DISABLE_EMAIL_LOGIN: "true"
+      SPARKY_FITNESS_DISABLE_MAGIC_LINK_LOGIN: "true"
+      SPARKY_FITNESS_DISABLE_PASSKEY_LOGIN: "true"
+      SPARKY_FITNESS_ADMIN_EMAIL: ${SPARKY_FITNESS_ADMIN_EMAIL:?Set existing admin Pocket ID email}
+      SPARKY_FITNESS_OIDC_AUTH_ENABLED: "true"
+      SPARKY_FITNESS_OIDC_PROVIDER_NAME: Pocket ID
+      SPARKY_FITNESS_OIDC_PROVIDER_SLUG: pocket-id
+      SPARKY_FITNESS_OIDC_ISSUER_URL: https://id.theblaskies.com
+      SPARKY_FITNESS_OIDC_CLIENT_ID: ${SPARKY_FITNESS_OIDC_CLIENT_ID:?Set Pocket ID client ID}
+      SPARKY_FITNESS_OIDC_CLIENT_SECRET: ${SPARKY_FITNESS_OIDC_CLIENT_SECRET:?Set Pocket ID client secret}
+      SPARKY_FITNESS_OIDC_SCOPE: "openid email profile"
+      SPARKY_FITNESS_OIDC_TOKEN_AUTH_METHOD: client_secret_post
+      SPARKY_FITNESS_OIDC_AUTO_REGISTER: "false"
+      SPARKY_FITNESS_OIDC_AUTO_REDIRECT: "false"
       SPARKY_FITNESS_LOG_LEVEL: ERROR
     volumes:
       - /mnt/user/appdata/sparkyfitness/backup:/app/SparkyFitnessServer/backup
@@ -68,8 +83,6 @@ services:
       traefik.http.routers.sparkyfitness.entrypoints: websecure
       traefik.http.routers.sparkyfitness.tls: "true"
       traefik.http.routers.sparkyfitness.tls.certresolver: cloudflare
-      traefik.http.routers.sparkyfitness.middlewares: sparkyfitness-local@docker
-      traefik.http.middlewares.sparkyfitness-local.ipallowlist.sourcerange: "${FITNESS_ALLOWED_CIDRS:?Set trusted client CIDR in Komodo}"
       traefik.http.services.sparkyfitness.loadbalancer.server.port: "80"
 
 networks:
