@@ -1,0 +1,44 @@
+services:
+  obsidian-sync:
+    image: rclone/rclone:1.76.1
+    container_name: obsidian-private-sync
+    restart: unless-stopped
+    user: "19091:19091"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    command:
+      - serve
+      - webdav
+      - /data
+      - --config=/dev/null
+      - --addr=:8080
+      - --htpasswd=/auth.htpasswd
+      - --dir-cache-time=5s
+      - --umask=077
+    ports:
+      - "127.0.0.1:18765:8080"
+    networks: [private]
+    labels:
+      traefik.enable: "false"
+    volumes:
+      - type: bind
+        source: /mnt/user/knowledge/obsidian/notes
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/user/knowledge/obsidian/auth.htpasswd
+        target: /auth.htpasswd
+        read_only: true
+        bind:
+          create_host_path: false
+networks:
+  private:
+    driver: bridge
