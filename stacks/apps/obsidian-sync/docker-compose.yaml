@@ -22,8 +22,6 @@ services:
       - --htpasswd=/auth.htpasswd
       - --dir-cache-time=5s
       - --umask=077
-    ports:
-      - "127.0.0.1:18765:8080"
     networks: [private]
     labels:
       traefik.enable: "false"
@@ -39,6 +37,24 @@ services:
         read_only: true
         bind:
           create_host_path: false
+  obsidian-tunnel:
+    image: cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${OBSIDIAN_TUNNEL_TOKEN:?Set the dedicated Obsidian tunnel token in Komodo}
+    depends_on: [obsidian-sync]
+    networks: [private, outbound]
+    labels:
+      traefik.enable: "false"
+
 networks:
   private:
+    internal: true
+  outbound:
     driver: bridge
