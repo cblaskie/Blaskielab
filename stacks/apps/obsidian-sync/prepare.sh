@@ -10,7 +10,6 @@ mountpoint -q /mnt/user || { echo 'Unraid user shares unavailable'; exit 1; }
 if getent passwd 19091 >/dev/null || getent group 19091 >/dev/null; then
   echo 'ID 19091 already assigned. Review the service UID and GID first.'; exit 1
 fi
-if ss -H -ltn 'sport = :18765' | grep -q .; then echo 'Port 18765 busy'; exit 1; fi
 docker pull httpd:2.4-alpine
 read -rsp 'New unique sync password (20-64 ASCII characters): ' pw
 echo
