@@ -1,0 +1,60 @@
+services:
+  obsidian-sync:
+    image: rclone/rclone:1.76.1
+    container_name: obsidian-private-sync
+    restart: unless-stopped
+    user: "19091:19091"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    command:
+      - serve
+      - webdav
+      - /data
+      - --config=/dev/null
+      - --addr=:8080
+      - --htpasswd=/auth.htpasswd
+      - --dir-cache-time=5s
+      - --umask=077
+    networks: [private]
+    labels:
+      traefik.enable: "false"
+    volumes:
+      - type: bind
+        source: /mnt/user/knowledge/obsidian/notes
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/user/knowledge/obsidian/auth.htpasswd
+        target: /auth.htpasswd
+        read_only: true
+        bind:
+          create_host_path: false
+  obsidian-tunnel:
+    image: cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${OBSIDIAN_TUNNEL_TOKEN:?Set the dedicated Obsidian tunnel token in Komodo}
+    depends_on: [obsidian-sync]
+    networks: [private, outbound]
+    labels:
+      traefik.enable: "false"
+
+networks:
+  private:
+    internal: true
+  outbound:
+    driver: bridge
